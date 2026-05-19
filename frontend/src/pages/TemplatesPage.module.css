@@ -1,0 +1,203 @@
+/* src/pages/TemplatesPage.module.css */
+
+.container {
+  padding: 30px;
+  color: #e2e8f0;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #334155;
+  padding-bottom: 15px;
+}
+
+.pageTitle {
+  color: #a855f7;
+  margin: 0;
+  font-size: 28px;
+}
+
+.createBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  padding: 10px 20px;
+  background-color: #9333ea;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.createBtn:hover {
+  background-color: #a855f7;
+}
+
+.loadingText, .mutedText {
+  color: #94a3b8;
+  margin-top: 20px;
+}
+
+.errorText {
+  color: #ef4444;
+  margin-top: 20px;
+  background-color: rgba(239, 68, 68, 0.1);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.templatesList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.templateCard {
+  background-color: #1e293b;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s;
+}
+
+.templateCard:hover {
+  border-color: #475569;
+}
+
+.cardHeader {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  background-color: #1e293b;
+  transition: background-color 0.2s;
+}
+
+.cardHeader:hover {
+  background-color: #26334a;
+}
+
+.cardTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 18px;
+  transition: color 0.2s;
+}
+
+.titleActive {
+  margin: 0;
+  color: #a855f7;
+  font-size: 18px;
+}
+
+.templateId {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.cardActions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.expandIcon {
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+}
+
+.editButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: transparent;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.editButton:hover {
+  background-color: #334155;
+  border-color: #64748b;
+  color: #fff;
+}
+
+.cardContent {
+  padding: 0 20px 20px 20px;
+  border-top: 1px solid #334155;
+  background-color: #0f172a; /* Чуть более темный фон для внутренностей */
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 20px;
+}
+
+.exerciseRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #1e293b;
+  border-radius: 8px;
+  border-left: 4px solid #9333ea; /* Красивый акцент сбоку */
+}
+
+.exerciseName {
+  color: #f8fafc;
+  font-weight: 500;
+}
+
+.exerciseTarget {
+  color: #a855f7;
+  font-weight: 700;
+  background-color: rgba(168, 85, 247, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.deleteButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: transparent;
+  color: #ef4444; /* Красный цвет */
+  border: 1px solid #7f1d1d; /* Темно-красная рамка */
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.deleteButton:hover {
+  background-color: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
