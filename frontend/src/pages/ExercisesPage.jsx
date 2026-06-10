@@ -3,14 +3,14 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import Modal from '../components/Modal';
 import { getExercises, createExercise, deleteExercise, updateExercise } from '../api/exercises';
-import { getTags, createTag } from '../api/tags'; // <-- Підключили API тегів
+import { getTags, createTag, deleteTag } from '../api/tags'; // <-- 1. ДОДАЛИ ИМПОРТ deleteTag
 import { Plus, Trash2, Dumbbell, Edit3, X } from 'lucide-react';
 import styles from './ExercisesPage.module.css';
 
 export default function ExercisesPage() {
   const [exercises, setExercises] = useState([]);
-  const [allTags, setAllTags] = useState([]); // Усі теги з бекенду
-  const [filterTags, setFilterTags] = useState([]); // Теги, вибрані для фільтрації
+  const [allTags, setAllTags] = useState([]); 
+  const [filterTags, setFilterTags] = useState([]); 
   const [isLoading, setIsLoading] = useState(true);
   
   // Стейти для модалки
@@ -19,8 +19,8 @@ export default function ExercisesPage() {
   const [editingId, setEditingId] = useState(null);
   const [description, setDescription] = useState(''); 
   const [type, setType] = useState('bodyweight');
-  const [formTags, setFormTags] = useState([]); // Теги, вибрані при створенні/редагуванні
-  const [newTagText, setNewTagText] = useState(''); // Текст для створення нового тегу
+  const [formTags, setFormTags] = useState([]); 
+  const [newTagText, setNewTagText] = useState(''); 
 
   const fetchData = async () => {
     try {
@@ -50,11 +50,9 @@ export default function ExercisesPage() {
     }
   };
 
-  // Фільтруємо вправи: показуємо ті, які містять УСІ вибрані фільтри
   const filteredExercises = exercises.filter(ex => {
-    if (filterTags.length === 0) return true; // Якщо фільтри не вибрані, показуємо все
+    if (filterTags.length === 0) return true; 
     const exTagIds = ex.tags ? ex.tags.map(t => t.id) : [];
-    // Перевіряємо, чи є кожен вибраний фільтр у масиві тегів вправи
     return filterTags.every(ft => exTagIds.includes(ft)); 
   });
 
@@ -64,7 +62,7 @@ export default function ExercisesPage() {
     setName('');
     setDescription('');
     setType('bodyweight');
-    setFormTags([]); // Очищаємо теги
+    setFormTags([]); 
     setNewTagText('');
     setIsModalOpen(true);
   };
@@ -74,7 +72,6 @@ export default function ExercisesPage() {
     setName(ex.name);
     setDescription(ex.description || '');
     setType(ex.type);
-    // Витягуємо ID тегів з об'єкта вправи
     setFormTags(ex.tags ? ex.tags.map(t => t.id) : []); 
     setNewTagText('');
     setIsModalOpen(true);
@@ -92,12 +89,11 @@ export default function ExercisesPage() {
     if (!newTagText.trim()) return;
     try {
       const res = await createTag(newTagText.trim());
-      // Бекенд повертає { message, id, name }
       const newTag = { id: res.id, name: res.name };
       
-      setAllTags([...allTags, newTag]); // Додаємо до загального списку
-      setFormTags([...formTags, newTag.id]); // Одразу автоматично вибираємо його
-      setNewTagText(''); // Очищаємо інпут
+      setAllTags([...allTags, newTag]); 
+      setFormTags([...formTags, newTag.id]); 
+      setNewTagText(''); 
       toast.success('Тег створено');
     } catch (err) {
       toast.error('Помилка створення тегу: ' + err.message);
@@ -105,20 +101,15 @@ export default function ExercisesPage() {
   };
 
   const handleDeleteTag = async (e, tagId) => {
-    e.stopPropagation(); // Зупиняємо клік, щоб фільтр чи вибір тегу не тригерився
+    e.stopPropagation(); // Зупиняємо клік, щоб фільтр не тригерився
     
     if (!window.confirm('Точно видалити цей тег? Він зникне з усіх вправ!')) return;
     
     try {
       await deleteTag(tagId);
       
-      
       setAllTags(allTags.filter(t => t.id !== tagId));
-      
-      
       setFilterTags(filterTags.filter(id => id !== tagId));
-      
-      
       setFormTags(formTags.filter(id => id !== tagId));
       
       toast.success('Тег видалено');
@@ -126,6 +117,7 @@ export default function ExercisesPage() {
       toast.error(err.message);
     }
   };
+
   // --- ВІДПРАВКА ДАНИХ ---
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -134,7 +126,6 @@ export default function ExercisesPage() {
       return;
     }
 
-    // Збираємо payload, додаємо масив ID вибраних тегів
     const payload = { name, description, type, tags: formTags };
 
     try {
@@ -147,7 +138,7 @@ export default function ExercisesPage() {
       }
       
       setIsModalOpen(false);
-      fetchData(); // Перезапитуємо свіжий список із тегами
+      fetchData(); 
     } catch (err) {
       toast.error('Помилка під час збереження: ' + err.message);
     }
@@ -192,7 +183,6 @@ export default function ExercisesPage() {
                 className={`${styles.tagPill} ${filterTags.includes(tag.id) ? styles.tagPillSelected : ''}`}
               >
                 #{tag.name}
-                {/* Хрестик для видалення тегу */}
                 <button 
                   type="button" 
                   onClick={(e) => handleDeleteTag(e, tag.id)}
@@ -220,7 +210,6 @@ export default function ExercisesPage() {
                   {typeLabels[ex.type] || ex.type || 'Не вказано'}
                 </span>
                 
-                {/* Виводим теги в картці */}
                 {ex.tags && ex.tags.length > 0 && (
                   <div className={styles.cardTags}>
                     {ex.tags.map(t => (
@@ -240,7 +229,8 @@ export default function ExercisesPage() {
                 <button onClick={() => openEditModal(ex)} className={styles.editBtn} title="Змінити">
                   <Edit3 size={18} />
                 </button>
-                <button onClick={() => handleDelete(id => ex.id)} className={styles.deleteBtn} title="Видалити">
+                {/* 2. ВИПРАВИЛИ ОДРУКІВКУ ТУТ (прибрали id =>) */}
+                <button onClick={() => handleDelete(ex.id)} className={styles.deleteBtn} title="Видалити">
                   <Trash2 size={18} />
                 </button>
               </div>
@@ -287,7 +277,6 @@ export default function ExercisesPage() {
             <option value="time">Вправа на час</option>
           </select>
 
-          {/* --- БЛОК ТЕГІВ У МОДАЛЦІ --- */}
           <div style={{ marginTop: '10px' }}>
             <div className={styles.filtersTitle}>Вибрати теги:</div>
             <div className={styles.tagsContainer}>
@@ -298,11 +287,18 @@ export default function ExercisesPage() {
                   className={`${styles.tagPill} ${formTags.includes(tag.id) ? styles.tagPillSelected : ''}`}
                 >
                   {tag.name}
+                  <button 
+                    type="button" 
+                    onClick={(e) => handleDeleteTag(e, tag.id)}
+                    className={styles.deleteTagBtn}
+                    title="Видалити тег назавжди"
+                  >
+                    <X size={12} />
+                  </button>
                 </span>
               ))}
             </div>
             
-            {/* Поле для створення нового тегу на льоту */}
             <div className={styles.newTagWrapper}>
               <input 
                 type="text" 
@@ -312,7 +308,7 @@ export default function ExercisesPage() {
                 className={styles.newTagInput}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
-                    e.preventDefault(); // Щоб форма не відправлялася
+                    e.preventDefault(); 
                     handleCreateNewTag();
                   }
                 }}

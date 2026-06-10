@@ -192,8 +192,10 @@
   gap: 8px;
 }
 
-/* Обычный тэг (не выбран) */
 .tagPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 12px;
   background-color: #1e293b;
   color: #94a3b8;
@@ -210,11 +212,10 @@
   color: #f8fafc;
 }
 
-/* Выбранный тэг */
 .tagPillSelected {
-  background-color: rgba(168, 85, 247, 0.15);
-  color: #a855f7;
-  border-color: #a855f7;
+  background-color: rgba(168, 85, 247, 0.15) !important;
+  color: #a855f7 !important;
+  border-color: #a855f7 !important;
 }
 
 /* Поле добавления нового тэга */
@@ -270,26 +271,8 @@
   border-radius: 4px;
 }
 
-/* Оновлена пилюля з підтримкою флексу для хрестика */
-.tagPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px; /* Відступ між текстом тегу та хрестиком */
-  padding: 6px 12px;
-  background-color: #1e293b;
-  color: #94a3b8;
-  border: 1px solid #334155;
-  border-radius: 16px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  user-select: none;
-}
 
-.tagPill:hover {
-  background-color: #334155;
-  color: #f8fafc;
-}
+
 
 /* Стиль самого хрестика */
 .deleteTagBtn {
