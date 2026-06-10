@@ -1,0 +1,278 @@
+/* src/pages/StatisticsPage.module.css */
+
+.container {
+  padding: 30px;
+  color: #e2e8f0;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.pageTitle {
+  color: #a855f7;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 10px;
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+/* Сетка для верхних карточек */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.card {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cardLabel {
+  font-size: 13px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cardValue {
+  font-size: 32px;
+  font-weight: 600;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.cardSub {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+/* Секция топ упражнений */
+.sectionTitle {
+  font-size: 18px;
+  color: #f8fafc;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.listItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 16px 20px;
+  transition: border-color 0.2s;
+}
+
+.listItem:hover {
+  border-color: #475569;
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemName {
+  font-weight: 600;
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+.itemCount {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.itemStats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.itemWeight {
+  font-size: 16px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+/* Цвета трендов */
+.trendUp {
+  color: #10b981; /* Зеленый */
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trendDown {
+  color: #ef4444; /* Красный */
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trendNeutral {
+  color: #64748b; /* Серый */
+  font-size: 13px;
+}
+
+/* Выбор отслеживаемого упражнения */
+.trackSelector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  background-color: #1e293b;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+
+.selectorLabel {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.selectInput {
+  flex: 1;
+  padding: 10px 14px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.selectInput:focus {
+  border-color: #a855f7;
+}
+
+.statsText {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* Мульти-выбор упражнений */
+.exercisesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 25px;
+}
+
+.exPill {
+  padding: 6px 14px;
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.exPill:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+.exPillSelected {
+  background-color: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+  border-color: #a855f7;
+  font-weight: 500;
+}
+
+.recordBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: rgba(234, 179, 8, 0.15); 
+  color: #eab308;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --- ТАБЛИЦЯ ІСТОРІЇ --- */
+.historySection {
+  margin-top: 40px;
+}
+
+.tableContainer {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.historyTable th {
+  background-color: #0f172a;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 12px 16px;
+  border-bottom: 1px solid #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 12px;
+}
+
+.historyTable td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+.historyTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.historyTable tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.historyData {
+  color: #3b82f6; 
+  font-weight: 500;
+}
+
+.weightHint {
+  color: #a855f7;
+  font-size: 13px;
+  margin-left: 6px;
+}

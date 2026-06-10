@@ -150,3 +150,164 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+.editBtn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.editBtn:hover {
+  color: #3b82f6; 
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+
+.cardActions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Фильтры над списком */
+.filtersSection {
+  margin-top: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #334155;
+}
+
+.filtersTitle {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+/* Контейнер для тэгов */
+.tagsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Обычный тэг (не выбран) */
+.tagPill {
+  padding: 6px 12px;
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.tagPill:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+/* Выбранный тэг */
+.tagPillSelected {
+  background-color: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+  border-color: #a855f7;
+}
+
+/* Поле добавления нового тэга */
+.newTagWrapper {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.newTagInput {
+  flex: 1;
+  padding: 8px 12px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+}
+
+.newTagInput:focus {
+  border-color: #a855f7;
+}
+
+.newTagBtn {
+  background-color: #334155;
+  color: #f8fafc;
+  border: none;
+  border-radius: 8px;
+  padding: 0 12px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.2s;
+}
+
+.newTagBtn:hover {
+  background-color: #475569;
+}
+
+/* Тэги внутри карточки упражнения */
+.cardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.cardTag {
+  background-color: #0f172a;
+  color: #64748b;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Оновлена пилюля з підтримкою флексу для хрестика */
+.tagPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* Відступ між текстом тегу та хрестиком */
+  padding: 6px 12px;
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.tagPill:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+/* Стиль самого хрестика */
+.deleteTagBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+}
+
+.deleteTagBtn:hover {
+  color: #ef4444; /* Стає червоним при наведенні */
+  transform: scale(1.2);
+}

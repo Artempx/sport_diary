@@ -1,0 +1,48 @@
+name: Build React and Deploy Full Stack
+
+on:
+  push:
+    branches:
+      - main 
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Скачиваем весь твой код из GitHub
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Устанавливаем Node.js (чтобы Реакт мог собраться)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Ставим свежую версию ноды
+
+      # 3. Собираем React-приложение (Билд)
+      - name: Install dependencies and build React
+        working-directory: ./frontend  # Укажи тут название своей папки с Реактом
+        run: |
+          npm install
+          npm run build
+
+      # 4. Соединяем PHP и готовый React в одну папку
+      - name: Merge Backend and Frontend
+        run: |
+          # Копируем всё из папки backend в папку со сборкой Реакта (dist или build)
+          # Если ты используешь Vite, папка называется dist. Если Create React App — build.
+          cp -r ./backend/* ./frontend/dist/
+          
+          
+
+      # 5. Загружаем эту объединенную папку на Alwaysdata по FTP
+      - name: Sync files to Alwaysdata
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ftp-sportlog.alwaysdata.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Отправляем на сервер только готовую папку dist, где теперь лежат и Реакт, и PHP
+          local-dir: ./frontend/dist/ 
+          server-dir: ./www/

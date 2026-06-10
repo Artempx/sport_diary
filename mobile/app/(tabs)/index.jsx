@@ -18,7 +18,7 @@ export default function HomeScreen() {
   const [templates, setTemplates] = useState([]); 
   const [modalVisible, setModalVisible] = useState(false);
 
-  const API_URL = 'http://192.168.0.111:8000/index.php'; 
+  const API_URL = 'https://sportlog.alwaysdata.net/index.php'; 
 
   const getToken = async () => {
     if (Platform.OS === 'web') return localStorage.getItem('userToken');

@@ -24,14 +24,14 @@ try{
     $templateId = $this->db->lastInsertId();
 
     $sqlEx= "INSERT INTO template_exercises
-    (template_id, exercise_id, order_index, target_sets, target_reps)
-    VALUES (:tid, :eid, :idx, :sets, :reps)";
+    (template_id, exercise_id, order_index, target_sets, target_reps, target_weight)
+    VALUES (:tid, :eid, :idx, :sets, :reps, :weight)";
     $stmtEx = $this->db->prepare($sqlEx);
 
     foreach($exercises as $index =>$ex){
         $stmtEx->execute([
             'tid' =>$templateId, 'eid' => $ex['exercise_id'],
-            'idx' => $index +1, 'sets' => $ex['target_sets'], 'reps' => $ex['target_reps']]);
+            'idx' => $index +1, 'sets' => $ex['target_sets'], 'reps' => $ex['target_reps'], 'weight' => $ex['target_weight']]);
     }
 
     $this->db->commit();
@@ -55,12 +55,12 @@ public function update($templateId, $userId, $name, $exercises) {
         $delStmt->execute(['tid' => $templateId]);
 
         $sqlEx = "INSERT INTO template_exercises
-        (template_id, exercise_id, order_index, target_sets, target_reps)
-        VALUES (:tid, :eid, :idx, :sets, :reps)";
+        (template_id, exercise_id, order_index, target_sets, target_reps,target_weight)
+        VALUES (:tid, :eid, :idx, :sets, :reps, :weight)";
         $stmtEx = $this->db->prepare($sqlEx);
         foreach($exercises as $index =>$ex){
             $stmtEx->execute(['tid' => $templateId, 'eid' => $ex['exercise_id'],
-            'idx' => $index +1, 'sets' => $ex['target_sets'], 'reps' =>$ex['target_reps']]);
+            'idx' => $index +1, 'sets' => $ex['target_sets'], 'reps' =>$ex['target_reps'], 'weight' =>$ex['target_weight']]);
         }
         $this->db->commit();
         return true;
@@ -84,6 +84,7 @@ public function getExercisesForTemplate($templateId, $userId)
     e.type,
     te.target_sets,
     te.target_reps,
+    te.target_weight,
     te.order_index
     FROM template_exercises te
     JOIN exercises e ON te.exercise_id = e.id

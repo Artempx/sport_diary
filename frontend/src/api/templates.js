@@ -1,5 +1,5 @@
 // src/api/templates.js
-const API_URL = 'http://localhost:8000/index.php';
+const API_URL = 'https://sportlog.alwaysdata.net/index.php';
 
 
 export const getTemplates = async () => {

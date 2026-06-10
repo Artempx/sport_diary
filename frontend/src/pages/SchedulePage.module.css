@@ -10,22 +10,20 @@
 
 
 .pageTitle {
-  font-size: 32px;
-  font-weight: 800;
+  color: #a855f7; 
+  font-size: 28px;
+  font-weight: 700;
   margin-top: 0;
   margin-bottom: 30px;
-  background: linear-gradient(135deg, #6366f1, #06b6d4);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
 }
 
 .errorText {
   color: #ef4444;
   background-color: rgba(239, 68, 68, 0.1);
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid rgba(239, 68, 68, 0.2);
+  font-size: 14px;
 }
 
 .layout {
@@ -40,17 +38,15 @@
   max-width: 500px;
 }
 
-
 .customCalendar {
   background-color: #1e293b !important;
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
-  border-radius: 16px; 
+  border: 1px solid #334155 !important; 
+  border-radius: 12px; 
   padding: 20px;
   color: #f8fafc !important;
   font-family: inherit !important;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
 }
-
 
 .legend {
   margin-top: 24px;
@@ -59,18 +55,17 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 500;
-  color: #cbd5e1;
+  color: #94a3b8;
 }
 
 .legendItem {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(30, 41, 59, 0.8);
+  background: #1e293b; 
   padding: 6px 14px;
-  border-radius: 20px; /* Форма капсулы */
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(4px);
+  border-radius: 16px; 
+  border: 1px solid #334155;
 }
 
 
@@ -86,9 +81,9 @@
   border-radius: 4px;
 }
 
-.dot_completed { background-color: #06b6d4; box-shadow: 0 0 8px rgba(6, 182, 212, 0.6); } /* Циан светится */
-.dot_planned { background-color: #6366f1; box-shadow: 0 0 8px rgba(99, 102, 241, 0.6); } /* Индиго светится */
-.dot_missed { background-color: #475569; }
+.dot_completed { background-color: #3b82f6; } 
+.dot_planned { background-color: #a855f7; } 
+.dot_missed { background-color: #64748b; } 
 .dot_default { background-color: transparent; }
 
 
@@ -96,26 +91,12 @@
   flex: 1 1 350px;
 }
 
-
 .infoCard {
   background-color: #1e293b;
   padding: 30px;
-  border-radius: 16px;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-
-.infoCard::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #6366f1, #06b6d4);
+  border-radius: 12px;
+  border: 1px solid #334155; 
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .cardDateTitle {
@@ -124,11 +105,13 @@
   font-size: 20px;
   font-weight: 600;
   padding-bottom: 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #334155;
 }
 
 .mutedText {
+  padding-bottom: 30px;
   color: #94a3b8;
+  font-size: 14px;
 }
 
 .workoutDetails {
@@ -144,16 +127,15 @@
   font-weight: 500;
 }
 
-.text_completed { color: #06b6d4; font-weight: 700; text-shadow: 0 0 10px rgba(6, 182, 212, 0.3); }
-.text_planned { color: #6366f1; font-weight: 700; text-shadow: 0 0 10px rgba(99, 102, 241, 0.3); }
+.text_completed { color: #3b82f6; font-weight: 600; }
+.text_planned { color: #a855f7; font-weight: 600; }
 .text_missed { color: #64748b; font-weight: 600; }
 
 .workoutName {
   color: #f8fafc;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   margin: 5px 0 25px 0;
-  letter-spacing: -0.5px;
 }
 
 
@@ -165,37 +147,39 @@
 }
 
 .outlineBtn {
-  padding: 14px;
-  background-color: rgba(99, 102, 241, 0.05);
-  color: #818cf8; /* Светлый индиго */
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: 10px;
+  padding: 12px;
+  background-color: transparent;
+  color: #94a3b8; 
+  border: 1px solid #334155;
+  border-radius: 8px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 14px;
   transition: all 0.2s ease;
 }
 
 .outlineBtn:hover {
-  background-color: rgba(99, 102, 241, 0.15);
-  border-color: #6366f1;
-  color: #c7d2fe;
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.1);
 }
 
 .dangerOutlineBtn {
-  padding: 14px;
-  background-color: rgba(239, 68, 68, 0.05);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
+  padding: 12px;
+  background-color: transparent;
+  color: #64748b;
+  border: 1px solid #334155;
+  border-radius: 8px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 14px;
   transition: all 0.2s ease;
 }
 
 .dangerOutlineBtn:hover {
-  background-color: rgba(239, 68, 68, 0.15);
-  border-color: #ef4444;
-  color: #fca5a5;
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
 }
 
 .emptyDay {
@@ -206,21 +190,19 @@
 
 
 .addWorkoutBtn {
-  padding: 14px 24px;
-  background: linear-gradient(135deg, #6366f1, #06b6d4);
+  padding: 12px 20px;
+  background-color: #9333ea;
   color: #ffffff;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 15px;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-  transition: all 0.3s ease;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
 }
 
 .addWorkoutBtn:hover {
-  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
-  transform: translateY(-1px);
+  background-color: #a855f7;
 }
 
 
@@ -256,15 +238,15 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 14px;
-  background: rgba(15, 23, 42, 0.4);
+  background-color: #0f172a; 
   padding: 12px 16px;
-  border-radius: 10px;
-  border-left: 3px solid #06b6d4; 
-  transition: background 0.2s;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  transition: border-color 0.2s;
 }
 
 .previewItem:hover {
-  background: rgba(15, 23, 42, 0.6);
+  border-color: #64748b;
 }
 
 .previewName {
@@ -273,12 +255,12 @@
 }
 
 .previewStats {
-  color: #6366f1; 
+  color: #a855f7; 
   font-weight: 600;
 }
 
 .actualStats {
-  color: #06b6d4; 
+  color: #3b82f6; 
 }
 
 .targetHint {
@@ -297,11 +279,11 @@
 }
 
 .selectInput {
-  padding: 14px;
-  background-color: rgba(15, 23, 42, 0.5);
+  padding: 12px;
+  background-color: #0f172a;
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
   width: 100%;
   outline: none;
   font-size: 15px;
@@ -309,55 +291,49 @@
 }
 
 .selectInput:focus {
-  border-color: #06b6d4;
-  background-color: rgba(15, 23, 42, 0.8);
+  border-color: #a855f7;
 }
 
 .modalActions {
   display: flex;
   gap: 12px;
-  margin-top: 15px;
+  margin-top: 10px;
 }
 
 .modalCancelBtn {
   flex: 1;
-  padding: 14px;
-  background-color: transparent;
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  padding: 12px;
+  background-color: #334155;
+  color: #f8fafc;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
 .modalCancelBtn:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #f8fafc;
+  background-color: #475569;
 }
 
 .modalSubmitBtn {
   flex: 1;
-  padding: 14px;
-  background: linear-gradient(135deg, #6366f1, #06b6d4);
+  padding: 12px;
+  background-color: #9333ea;
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
 .modalSubmitBtn:hover:not(:disabled) {
-  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
-  transform: translateY(-1px);
+  background-color: #a855f7;
 }
 
 .modalSubmitBtn:disabled {
-  background: #334155;
-  box-shadow: none;
-  opacity: 0.5;
-  cursor: not-allowed;
+  background-color: #334155;
   color: #94a3b8;
+  cursor: not-allowed;
 }

@@ -10,7 +10,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
 
-  const API_URL = 'http://192.168.0.111:8000/index.php'; 
+  const API_URL = 'https://sportlog.alwaysdata.net/index.php'; 
 
   const handleLogin = async () => {
     if (!email || !password) {

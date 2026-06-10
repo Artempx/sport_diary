@@ -3,88 +3,80 @@
 .container {
   padding: 30px;
   color: #e2e8f0;
-  max-width: 900px;
+  max-width: 900px; /* Сделали более узким для минимализма */
   margin: 0 auto;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
+/* --- ШАПКА СТРАНИЦЫ --- */
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 2px solid #334155;
   padding-bottom: 15px;
+  margin-bottom: 30px;
 }
 
 .pageTitle {
-  color: #a855f7;
+  color: #a855f7; /* Простой плоский цвет без градиентов */
   margin: 0;
   font-size: 28px;
+  font-weight: 700;
 }
 
 .createBtn {
   display: flex;
   align-items: center;
   gap: 8px;
-  text-decoration: none;
-  padding: 10px 20px;
   background-color: #9333ea;
   color: #fff;
+  padding: 10px 20px;
   border-radius: 8px;
+  text-decoration: none;
   font-weight: 600;
   font-size: 14px;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s ease;
 }
 
 .createBtn:hover {
   background-color: #a855f7;
 }
 
-.loadingText, .mutedText {
-  color: #94a3b8;
-  margin-top: 20px;
-}
-
-.errorText {
-  color: #ef4444;
-  margin-top: 20px;
-  background-color: rgba(239, 68, 68, 0.1);
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-}
-
+/* --- СПИСОК ШАБЛОНОВ --- */
 .templatesList {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 30px;
 }
 
 .templateCard {
   background-color: #1e293b;
-  border-radius: 12px;
   border: 1px solid #334155;
-  overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transition: border-color 0.2s;
+  border-radius: 12px;
+  overflow: hidden; /* Чтобы внутренний контент не вылезал за скругления */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .templateCard:hover {
-  border-color: #475569;
+  border-color: #64748b;
+  /* Легкая тень при наведении вместо свечения */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
 }
 
+/* --- ЗАГОЛОВОК КАРТОЧКИ --- */
 .cardHeader {
   padding: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
-  background-color: #1e293b;
-  transition: background-color 0.2s;
+  background-color: transparent;
+  transition: background-color 0.2s ease;
 }
 
 .cardHeader:hover {
-  background-color: #26334a;
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .cardTitleGroup {
@@ -94,16 +86,18 @@
 }
 
 .title {
-  margin: 0;
   color: #f8fafc;
   font-size: 18px;
+  font-weight: 600;
+  margin: 0;
   transition: color 0.2s;
 }
 
 .titleActive {
-  margin: 0;
-  color: #a855f7;
+  color: #a855f7; 
   font-size: 18px;
+  font-weight: 600;
+  margin: 0;
 }
 
 .templateId {
@@ -111,93 +105,112 @@
   color: #64748b;
 }
 
+
 .cardActions {
   display: flex;
-  gap: 16px;
   align-items: center;
+  gap: 12px;
 }
 
 .expandIcon {
   color: #94a3b8;
   display: flex;
-  align-items: center;
+  margin-right: 8px;
 }
 
 .editButton {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  padding: 6px 12px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
-  background-color: transparent;
-  color: #e2e8f0;
-  border: 1px solid #475569;
-  border-radius: 6px;
+  font-size: 13px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .editButton:hover {
-  background-color: #334155;
-  border-color: #64748b;
-  color: #fff;
+  border-color: #3b82f6; 
+  color: #3b82f6; 
+  background-color: rgba(59, 130, 246, 0.1); 
 }
 
+.deleteButton {
+  background: transparent;
+  border: 1px solid transparent; 
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  transition: all 0.2s ease;
+}
+
+.deleteButton:hover {
+  color: #ef4444; 
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2); 
+}
+
+
 .cardContent {
-  padding: 0 20px 20px 20px;
+  
+  background-color: #0f172a; 
   border-top: 1px solid #334155;
-  background-color: #0f172a; /* Чуть более темный фон для внутренностей */
+  padding: 20px;
 }
 
 .exerciseList {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 20px;
 }
 
 .exerciseRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
   background-color: #1e293b;
+  padding: 12px 16px;
   border-radius: 8px;
-  border-left: 4px solid #9333ea; /* Красивый акцент сбоку */
+  border: 1px solid #334155;
 }
 
 .exerciseName {
-  color: #f8fafc;
+  color: #e2e8f0;
   font-weight: 500;
+  font-size: 14px;
 }
 
 .exerciseTarget {
   color: #a855f7;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   background-color: rgba(168, 85, 247, 0.1);
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+
+.loadingText {
+  color: #94a3b8;
   font-size: 14px;
 }
 
-.deleteButton {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background-color: transparent;
-  color: #ef4444; /* Красный цвет */
-  border: 1px solid #7f1d1d; /* Темно-красная рамка */
-  border-radius: 6px;
-  cursor: pointer;
+.errorText {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
   font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s;
 }
 
-.deleteButton:hover {
-  background-color: #ef4444;
-  border-color: #ef4444;
-  color: #fff;
+.mutedText {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
 }

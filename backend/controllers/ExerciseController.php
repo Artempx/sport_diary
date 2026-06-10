@@ -1,52 +1,59 @@
 <?php 
-Class ExerciseController 
+
+class ExerciseController 
 {
     private $model;
     
     public function __construct($exerciseModel) {
         $this->model = $exerciseModel;
     }
-public function index($currentUserId)
-{
-    
-    $data = $this->model->getAllForUser($currentUserId);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-}
-public function store($currentUserId)
-{
-    
-    $json = file_get_contents('php://input');
-    $data = json_decode($json,true);
-    if(isset($data['name']) && isset($data['type'])){
-        $description = $data['description'] ?? '';
-        $newId = $this->model->createCustom($currentUserId,$data['name'], $description, $data['type']);
-        http_response_code(201);
-        header('Content-Type: application/json; character=utf-8');
-        echo json_encode([
-            "message" => "Вправа успішно створена",
-            "id" => $newId
-        ], JSON_UNESCAPED_UNICODE);
 
-    } else 
-
+    public function index($currentUserId)
     {
-        http_response_code(400);
+        $data = $this->model->getAllForUser($currentUserId);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(["error" => "Вправу не створено"], JSON_UNESCAPED_UNICODE);
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
     }
 
-}
-public function update($currentUserId,$id) 
+    public function store($currentUserId)
+    {
+        $json = file_get_contents('php://input');
+        $data = json_decode($json, true);
+
+        if(isset($data['name']) && isset($data['type'])){
+            $description = $data['description'] ?? '';
+            
+            
+            $tags = isset($data['tags']) && is_array($data['tags']) ? $data['tags'] : [];
+
+            
+            $newId = $this->model->createCustom($currentUserId, $data['name'], $description, $data['type'], $tags);
+            
+            http_response_code(201);
+            header('Content-Type: application/json; charset=utf-8'); 
+            echo json_encode([
+                "message" => "Вправа успішно створена",
+                "id" => $newId
+            ], JSON_UNESCAPED_UNICODE);
+
+        } else {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(["error" => "Вправу не створено (немає name або type)"], JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    public function update($currentUserId, $id) 
     {
         $json = file_get_contents('php://input');
         $data = json_decode($json, true);
 
         if(isset($data['name']) && isset($data['type'])) {
             $description = $data['description'] ?? '';
+
+            $tags = isset($data['tags']) && is_array($data['tags']) ? $data['tags'] : [];
             
-            
-            $success = $this->model->update($id, $currentUserId, $data['name'], $description, $data['type']);
+            $success = $this->model->update($id, $currentUserId, $data['name'], $description, $data['type'], $tags);
             
             if ($success) {
                 http_response_code(200);
@@ -64,10 +71,8 @@ public function update($currentUserId,$id)
         }
     }
 
-    
-    public function delete($currentUserId,$id) 
+    public function delete($currentUserId, $id) 
     {
-        
         $success = $this->model->delete($id, $currentUserId);
         
         if ($success) {
@@ -81,5 +86,4 @@ public function update($currentUserId,$id)
         }
     }
 }
-
 ?>

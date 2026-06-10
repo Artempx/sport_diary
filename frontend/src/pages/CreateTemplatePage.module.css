@@ -85,6 +85,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .numberInput {
@@ -192,6 +193,7 @@
 .modalInputsRow {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .modalInput {
@@ -202,6 +204,7 @@
   border: 1px solid #334155;
   border-radius: 6px;
   outline: none;
+  box-sizing: border-box;
 }
 
 .modalActions {
@@ -229,4 +232,35 @@
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
+}
+
+/* --- Стили для тэгов в модалке --- */
+.tagsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.tagPill {
+  padding: 4px 10px;
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.tagPill:hover {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+.tagPillSelected {
+  background-color: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+  border-color: #a855f7;
 }

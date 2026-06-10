@@ -11,6 +11,11 @@ require_once 'controllers/ScheduleController.php';
 require_once 'models/UserModel.php';
 require_once 'controllers/AuthController.php';
 require_once 'middlewares/AuthMiddleware.php';
+require_once 'models/TagModel.php';
+require_once 'controllers/TagController.php';
+require_once 'models/StatsModel.php';
+require_once 'controllers/StatsController.php';
+
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri = str_replace('/index.php', '', $uri);
@@ -26,7 +31,10 @@ $scheduleModel = new ScheduleModel($dbh);
 $scheduleController = new ScheduleController($scheduleModel);
 $userModel = new UserModel($dbh);
 $authController = new AuthController($userModel, $jwtSecret);
-
+$tagModel = new TagModel($dbh);
+$tagController = new TagController($tagModel);
+$statsModel = new StatsModel($dbh);
+$statsController = new StatsController($statsModel);
 if ($uri === '/register' && $method === 'POST') {
     $authController->register();
     exit();
@@ -39,6 +47,20 @@ $currentUserId = AuthMiddleware::checkToken($jwtSecret);
 if($uri === '/exercises'){
     if ($method === 'GET') $exerciseController->index($currentUserId);
     elseif ($method === 'POST') $exerciseController->store($currentUserId);
+}
+elseif ($uri === '/tags') {
+    if ($method === 'GET') {
+        $tagController->index($currentUserId);
+    } elseif ($method === 'POST') {
+        $tagController->store($currentUserId);
+    }
+}
+elseif (preg_match('/^\/tags\/(\d+)$/', $uri, $matches)) {
+    $id = $matches[1];
+    
+    if ($method === 'DELETE') {
+        $tagController->destroy($currentUserId, $id);
+    }
 }
 elseif (preg_match('/^\/exercises\/(\d+)$/',$uri,$matches)){
     $id =$matches[1];
@@ -76,6 +98,8 @@ elseif (strpos($uri, '/workouts') === 0) {
     }
 
 }
+elseif ($uri === '/stats' && $method === 'GET') { $statsController->index($currentUserId); }
+
 elseif (strpos($uri, '/schedule') === 0) {
     $parts = explode('/', trim($uri, '/'));
     $scheduleId = isset($parts[1]) ? (int)$parts[1] : null;
@@ -90,7 +114,6 @@ elseif (strpos($uri, '/schedule') === 0) {
         $scheduleController->update($scheduleId, $currentUserId);
     }
 }
-
 else{
     http_response_code(404);
     echo json_encode(["error" => "Маршрут не знайдено"]);

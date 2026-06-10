@@ -1,11 +1,18 @@
 // src/api/schedule.js
-const API_URL = 'http://localhost:8000/index.php'; 
+const API_URL = 'https://sportlog.alwaysdata.net/index.php'; 
 
-export const getSchedule = async () => {
+export const getSchedule = async (startDate, endDate) => {
   const token = localStorage.getItem('jwt_token');
   
+  let url = `${API_URL}/schedule`;
+  if (startDate && endDate) {
+    url += `?start=${startDate}&end=${endDate}`;
+  }
 
-  const response = await fetch(`${API_URL}/schedule`, {
+  
+  console.log(" Отправляем запрос на:", url); 
+
+  const response = await fetch(url, {
     method: 'GET',
     headers: {
       'Accept': 'application/json',

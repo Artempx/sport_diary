@@ -1,5 +1,5 @@
 // src/api/workouts.js
-const API_URL = 'http://localhost:8000/index.php';
+const API_URL = 'https://sportlog.alwaysdata.net/index.php';
 
 export const getWorkoutById = async (id) => {
   const token = localStorage.getItem('jwt_token');

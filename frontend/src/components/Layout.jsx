@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Calendar, BookOpen, LayoutTemplate, Dumbbell, LogOut } from 'lucide-react';
+import { Calendar, BookOpen, LayoutTemplate, Dumbbell, LogOut, LineChart } from 'lucide-react';
 import styles from './Layout.module.css';
 
 import mascotImg from '../assets/dumbbell.svg';
@@ -45,7 +45,7 @@ export default function Layout({ children }) {
           <div className={styles.navGroup}>
             <div className={styles.groupHeader}>
               <BookOpen size={14} />
-              <span>Библиотека</span>
+              <span>Бібліотека</span>
             </div>
             <div className={styles.groupLinks}>
               <Link 
@@ -61,6 +61,12 @@ export default function Layout({ children }) {
               >
                 <Dumbbell size={16} />
                 <span>Вправи</span>
+              </Link>
+              <Link
+              to ="/stats"
+              className= {`${styles.subLink} ${isActive('/stats') ? styles.activeSubLink : ''}`}>
+                <LineChart size ={16}/>
+                <span>Статистика</span>
               </Link>
             </div>
           </div>

@@ -48,8 +48,8 @@ class WorkoutModel {
             $workoutId = $this->db->lastInsertId();
 
             
-            $sqlEx = "INSERT INTO workout_exercises (workout_id, exercise_id, order_index, target_sets, target_reps) 
-                      VALUES (:wid, :eid, :idx, :t_sets, :t_reps)";
+            $sqlEx = "INSERT INTO workout_exercises (workout_id, exercise_id, order_index, target_sets, target_reps, target_weight) 
+                      VALUES (:wid, :eid, :idx, :t_sets, :t_reps, :t_weight)";
             $stmtEx = $this->db->prepare($sqlEx);
 
             $sqlSet = "INSERT INTO sets (workout_exercise_id, set_number, weight, reps, duration_seconds, distance, is_warmup, completed_at) 
@@ -65,7 +65,8 @@ class WorkoutModel {
                         'eid' => $ex['exercise_id'],
                         'idx' => $exIndex + 1,
                         't_sets' => $ex['target_sets'] ?? null,
-                        't_reps' => $ex['target_reps'] ?? null
+                        't_reps' => $ex['target_reps'] ?? null,
+                        't_weight' => $ex['target_weight'] ?? null
                     ]);
                     
                     $workoutExerciseId = $this->db->lastInsertId();
@@ -127,7 +128,8 @@ class WorkoutModel {
     e.name as exercise_name, 
     e.type as exercise_type,
     we.target_sets, 
-    we.target_reps 
+    we.target_reps,
+    we.target_weight
     FROM workout_exercises we
     JOIN exercises e ON we.exercise_id = e.id
     WHERE we.workout_id = :wid
