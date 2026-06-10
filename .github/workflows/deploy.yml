@@ -43,6 +43,6 @@ jobs:
           server: ftp-sportlog.alwaysdata.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # Отправляем на сервер только готовую папку dist, где теперь лежат и Реакт, и PHP
+          protocol: ftps
           local-dir: ./frontend/dist/ 
           server-dir: ./www/
