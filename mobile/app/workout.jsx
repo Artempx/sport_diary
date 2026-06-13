@@ -266,7 +266,7 @@ export default function WorkoutScreen() {
               <View style={styles.exerciseHeader}>
                 <Text style={styles.exerciseName}>{exercise.name}</Text>
                 
-                {/* Правильний вивід плану з використанням нових полів */}
+                
                 <Text style={styles.targetText}>
                   {isStrength && `План: ${exercise.target_sets}x${exercise.target_reps} ${exercise.target_weight ? `(${exercise.target_weight}кг)` : ''}`}
                   {isBodyweight && `План: ${exercise.target_sets}x${exercise.target_reps}`}

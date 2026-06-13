@@ -310,7 +310,7 @@ export default function SchedulePage() {
 const exName = ex.exercise_name || ex.name || 'Вправа';
 const exTime = panelStatus === 'completed' ? formatExerciseDuration(ex.sets) : null;
 
-// Универсальное чтение полей времени и дистанции
+
 const timeVal = ex.target_time || ex.time;
 const distanceVal = ex.target_distance || ex.distance;
 
