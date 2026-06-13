@@ -339,7 +339,7 @@ if (exType === 'cardio') {
   }
 }
 
-                        // --- 2. ФОРМУЄМО РЕЗУЛЬТАТ (ACTUAL) ---
+                        
                         if (ex.sets && ex.sets.length > 0) {
                           if (exType === 'cardio') {
                             const times = ex.sets.map(s => s.time || 0).join('/');
