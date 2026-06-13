@@ -46,7 +46,6 @@ export default function TemplatesPage() {
     }
   };
 
- 
   const handleDeleteTemplate = async (e, id) => {
     e.stopPropagation(); 
     
@@ -56,9 +55,7 @@ export default function TemplatesPage() {
 
     try {
       await deleteTemplate(id);
-      
       setTemplates(templates.filter(tpl => tpl.id !== id));
-      
       
       if (expandedId === id) {
         setExpandedId(null);
@@ -84,7 +81,6 @@ export default function TemplatesPage() {
         {templates.map((tpl) => (
           <div key={tpl.id} className={styles.templateCard}>
             
-            {/* Шапка шаблону */}
             <div 
               onClick={() => toggleExpand(tpl.id)}
               className={styles.cardHeader}
@@ -112,7 +108,6 @@ export default function TemplatesPage() {
                   <span>Змінити</span>
                 </button>
 
-                
                 <button 
                   onClick={(e) => handleDeleteTemplate(e, tpl.id)}
                   className={styles.deleteButton}
@@ -120,25 +115,48 @@ export default function TemplatesPage() {
                 >
                   <Trash2 size={16} />
                 </button>
-
               </div>
             </div>
 
-            {/* Список вправ */}
             {expandedId === tpl.id && (
               <div className={styles.cardContent}>
                 {!templateDetails[tpl.id] ? (
                   <p className={styles.mutedText}>Завантаження складу...</p>
                 ) : templateDetails[tpl.id].length > 0 ? (
                   <div className={styles.exerciseList}>
-                    {templateDetails[tpl.id].map((ex, idx) => (
-                      <div key={idx} className={styles.exerciseRow}>
-                        <span className={styles.exerciseName}>{ex.name}</span>
-                        <span className={styles.exerciseTarget}>
-                          {ex.target_sets} × {ex.target_reps}
-                        </span>
-                      </div>
-                    ))}
+                    {templateDetails[tpl.id].map((ex, idx) => {
+                      
+                      const exType = ex.type || ex.exercise_type || 'bodyweight';
+                      let targetDisplay = '';
+
+                      const timeVal = ex.target_time || ex.time;
+                      const distanceVal = ex.target_distance || ex.distance;
+
+                      if (exType === 'cardio') {
+                        const parts = [];
+                        if (timeVal && parseInt(timeVal, 10) > 0) parts.push(`${timeVal} хв`);
+                        if (distanceVal && parseFloat(distanceVal) > 0) parts.push(`${distanceVal} км`);
+                        targetDisplay = parts.length > 0 ? parts.join(' / ') : '—';
+                      } 
+                      else if (exType === 'time') {
+                        targetDisplay = timeVal && parseInt(timeVal, 10) > 0 ? `${timeVal} хв` : '—';
+                      } 
+                      else {
+                        targetDisplay = `${ex.target_sets || 0} × ${ex.target_reps || 0}`;
+                        if (exType === 'strength' && ex.target_weight && parseFloat(ex.target_weight) > 0) {
+                          targetDisplay += ` [${parseFloat(ex.target_weight)} кг]`;
+                        }
+                      }
+
+                      return (
+                        <div key={idx} className={styles.exerciseRow}>
+                          <span className={styles.exerciseName}>{ex.name}</span>
+                          <span className={styles.exerciseTarget}>
+                            {targetDisplay}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className={styles.mutedText}>У цьому шаблоні поки немає вправ.</p>

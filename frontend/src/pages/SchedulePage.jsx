@@ -306,38 +306,65 @@ export default function SchedulePage() {
                     <ul className={styles.previewList}>
                       {selectedDayInfo.exercises.map((ex, idx) => {
                         
-                        const exName = ex.exercise_name || ex.name || 'Вправа';
-                        
-                        // --- ОБЧИСЛЮЄМО ЧАС НА ВПРАВУ ---
-                        const exTime = panelStatus === 'completed' ? formatExerciseDuration(ex.sets) : null;
-                        
-                        let actualResult = '0 × 0';
-                        let weightDisplay = '';
+                        const exType = ex.exercise_type || ex.type || 'bodyweight'; 
+const exName = ex.exercise_name || ex.name || 'Вправа';
+const exTime = panelStatus === 'completed' ? formatExerciseDuration(ex.sets) : null;
 
+// Универсальное чтение полей времени и дистанции
+const timeVal = ex.target_time || ex.time;
+const distanceVal = ex.target_distance || ex.distance;
+
+let actualResult = '';
+let weightDisplay = '';
+let targetString = '';
+let hasTarget = false;
+
+// --- 1. ФОРМУЄМО ПЛАН (TARGET) ---
+if (exType === 'cardio') {
+  hasTarget = (timeVal != null && timeVal > 0) || (distanceVal != null && distanceVal > 0);
+  const tArr = [];
+  if (timeVal && timeVal > 0) tArr.push(`${timeVal} хв`);
+  if (distanceVal && distanceVal > 0) tArr.push(`${distanceVal} км`);
+  targetString = tArr.length > 0 ? tArr.join(' / ') : '—';
+} else if (exType === 'time') {
+  hasTarget = timeVal != null && timeVal > 0;
+  targetString = timeVal && timeVal > 0 ? `${timeVal} хв` : '—';
+} else {
+  const targetSets = ex.target_sets || '?';
+  const targetReps = ex.target_reps || '?';
+  hasTarget = ex.target_sets != null || ex.target_reps != null;
+  targetString = `${targetSets} × ${targetReps}`;
+  if (exType === 'strength' && ex.target_weight && parseFloat(ex.target_weight) > 0) {
+    targetString += ` [${parseFloat(ex.target_weight)} кг]`;
+  }
+}
+
+                        // --- 2. ФОРМУЄМО РЕЗУЛЬТАТ (ACTUAL) ---
                         if (ex.sets && ex.sets.length > 0) {
-                          const repsList = ex.sets.map(s => s.reps || 0).join('/');
-                          actualResult = `${ex.sets.length} × ${repsList}`;
+                          if (exType === 'cardio') {
+                            const times = ex.sets.map(s => s.time || 0).join('/');
+                            const dists = ex.sets.map(s => s.distance || 0).join('/');
+                            actualResult = `${times} хв / ${dists} км`;
+                          } else if (exType === 'time') {
+                            const times = ex.sets.map(s => s.time || 0).join('/');
+                            actualResult = `${times} хв`;
+                          } else {
+                            const repsList = ex.sets.map(s => s.reps || 0).join('/');
+                            actualResult = `${ex.sets.length} × ${repsList}`;
 
-                          const weights = ex.sets.map(s => parseFloat(s.weight || 0));
-                          const isAllZero = weights.every(w => w === 0);
+                            const weights = ex.sets.map(s => parseFloat(s.weight || 0));
+                            const isAllZero = weights.every(w => w === 0);
 
-                          if (!isAllZero) {
-                            const isAllSame = weights.every(w => w === weights[0]);
-                            const weightStr = isAllSame ? weights[0] : weights.join('/');
-                            weightDisplay = `[${weightStr} кг]`;
+                            if (!isAllZero) {
+                              const isAllSame = weights.every(w => w === weights[0]);
+                              const weightStr = isAllSame ? weights[0] : weights.join('/');
+                              weightDisplay = `[${weightStr} кг]`;
+                            }
                           }
-                        }
-
-                        const targetSets = ex.target_sets || '?';
-                        const targetReps = ex.target_reps || '?';
-                        const hasTarget = ex.target_sets !== null || ex.target_reps !== null;
-                        
-                        const exType = ex.exercise_type || ex.type; 
-                        const targetWeight = ex.target_weight;
-                        
-                        let targetString = `${targetSets} × ${targetReps}`;
-                        if (exType === 'strength' && targetWeight && parseFloat(targetWeight) > 0) {
-                          targetString += ` [${parseFloat(targetWeight)} кг]`;
+                        } else {
+                          if (exType === 'cardio') actualResult = '0 хв / 0 км';
+                          else if (exType === 'time') actualResult = '0 хв';
+                          else actualResult = '0 × 0';
                         }
 
                         return (

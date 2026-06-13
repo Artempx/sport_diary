@@ -1,5 +1,5 @@
 // src/api/auth.js
-const API_URL = 'https://sportlog.alwaysdata.net/index.php'; 
+const API_URL = import.meta.env.VITE_API_URL;
 
 
 export const authenticateUser = async (isLogin, email, password, name = '') => {

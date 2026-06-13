@@ -1,8 +1,8 @@
 // src/pages/StatsPage.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getStatistics } from '../api/stats';
 import { getExercises } from '../api/exercises';
-import { TrendingUp, TrendingDown, Minus, Activity, Trophy, History } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Activity, Trophy, History, Filter } from 'lucide-react';
 import styles from './StatsPage.module.css';
 
 const getStorageKey = () => {
@@ -20,7 +20,6 @@ const getStorageKey = () => {
   }
 };
 
-// --- ФУНКЦІЯ ДЛЯ ФОРМАТУВАННЯ СЕТІВ (як у розкладі) ---
 const formatSetsData = (sets) => {
   if (!sets || sets.length === 0) return { result: '—', weight: '' };
 
@@ -51,6 +50,10 @@ export default function StatisticsPage() {
     return saved ? JSON.parse(saved) : [];
   });
   
+  // --- СТЕЙТИ ФІЛЬТРІВ ІСТОРІЇ ---
+  const [historyFilterEx, setHistoryFilterEx] = useState('all');
+  const [historyFilterPeriod, setHistoryFilterPeriod] = useState('all');
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -92,6 +95,41 @@ export default function StatisticsPage() {
     setTrackedIds(newTracked); 
     localStorage.setItem(storageKey, JSON.stringify(newTracked)); 
   };
+
+  // --- ЛОГІКА ФІЛЬТРАЦІЇ ТАБЛИЦІ ---
+  
+  // 1. Отримуємо унікальні назви вправ для селектора
+  const uniqueHistoryExercises = useMemo(() => {
+    if (!stats || !stats.history) return [];
+    const names = stats.history.map(record => record.exercise_name);
+    return [...new Set(names)]; // Залишаємо тільки унікальні
+  }, [stats]);
+
+  // 2. Фільтруємо історію "на льоту"
+  const filteredHistory = useMemo(() => {
+    if (!stats || !stats.history) return [];
+    
+    const now = new Date();
+    
+    return stats.history.filter(record => {
+      // Перевірка вправи
+      if (historyFilterEx !== 'all' && record.exercise_name !== historyFilterEx) {
+        return false;
+      }
+      
+      // Перевірка дати
+      if (historyFilterPeriod !== 'all') {
+        const recordDate = new Date(record.date);
+        const diffMs = now - recordDate;
+        const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+        if (historyFilterPeriod === '7days' && diffDays > 7) return false;
+        if (historyFilterPeriod === '30days' && diffDays > 30) return false;
+      }
+      
+      return true;
+    });
+  }, [stats, historyFilterEx, historyFilterPeriod]);
 
   if (error) {
     return <div className={styles.container}><p className={styles.errorText}>Помилка: {error}</p></div>;
@@ -213,13 +251,40 @@ export default function StatisticsPage() {
         </div>
       )}
 
-      {/* --- НОВИЙ БЛОК: ІСТОРІЯ ТРЕНУВАНЬ (ТАБЛИЦЯ) --- */}
+      {/* --- ІСТОРІЯ ТРЕНУВАНЬ (ТАБЛИЦЯ + ФІЛЬТРИ) --- */}
       {stats && stats.history && stats.history.length > 0 && (
         <div className={styles.historySection}>
           <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <History size={20} color="#a855f7" /> Детальна історія
           </h2>
           
+          {/* Панель фільтрів */}
+          <div className={styles.historyFilters}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8' }}>
+              <Filter size={16} />
+              <select 
+                value={historyFilterEx} 
+                onChange={(e) => setHistoryFilterEx(e.target.value)}
+                className={styles.historySelect}
+              >
+                <option value="all">Всі вправи</option>
+                {uniqueHistoryExercises.map((name, idx) => (
+                  <option key={idx} value={name}>{name}</option>
+                ))}
+              </select>
+            </div>
+
+            <select 
+              value={historyFilterPeriod} 
+              onChange={(e) => setHistoryFilterPeriod(e.target.value)}
+              className={styles.historySelect}
+            >
+              <option value="all">Увесь час</option>
+              <option value="7days">Останні 7 днів</option>
+              <option value="30days">Останні 30 днів</option>
+            </select>
+          </div>
+
           <div className={styles.tableContainer}>
             <table className={styles.historyTable}>
               <thead>
@@ -230,21 +295,29 @@ export default function StatisticsPage() {
                 </tr>
               </thead>
               <tbody>
-                {stats.history.map((record, idx) => {
-                  const formatted = formatSetsData(record.sets);
-                  return (
-                    <tr key={idx}>
-                      <td>{new Date(record.date).toLocaleDateString('uk-UA')}</td>
-                      <td>{record.exercise_name}</td>
-                      <td className={styles.historyData}>
-                        {formatted.result}
-                        {formatted.weight && (
-                          <span className={styles.weightHint}>{formatted.weight}</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {filteredHistory.length > 0 ? (
+                  filteredHistory.map((record, idx) => {
+                    const formatted = formatSetsData(record.sets);
+                    return (
+                      <tr key={idx}>
+                        <td>{new Date(record.date).toLocaleDateString('uk-UA')}</td>
+                        <td>{record.exercise_name}</td>
+                        <td className={styles.historyData}>
+                          {formatted.result}
+                          {formatted.weight && (
+                            <span className={styles.weightHint}>{formatted.weight}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="3" className={styles.emptyTable}>
+                      За обраними фільтрами записів не знайдено.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

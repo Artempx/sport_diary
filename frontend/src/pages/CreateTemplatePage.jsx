@@ -5,7 +5,7 @@ import { Trash2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast'; 
 import Modal from '../components/Modal'; 
 import { getExercises } from '../api/exercises';
-import { getTags } from '../api/tags'; // <-- Підключили API тегів
+import { getTags } from '../api/tags'; 
 import { createTemplate, updateTemplate, getTemplateById } from '../api/templates';
 import styles from './CreateTemplatePage.module.css';
 
@@ -18,22 +18,21 @@ export default function CreateTemplatePage() {
   const [selectedExercises, setSelectedExercises] = useState([]);
   
   const [dbExercises, setDbExercises] = useState([]);
-  const [allTags, setAllTags] = useState([]); // <-- Стейт для всіх тегів
-  const [filterTags, setFilterTags] = useState([]); // <-- Стейт для вибраних тегів-фільтрів
+  const [allTags, setAllTags] = useState([]); 
+  const [filterTags, setFilterTags] = useState([]); 
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Стейти для модалки
   const [currentExerciseId, setCurrentExerciseId] = useState('');
   const [sets, setSets] = useState('');
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
+  const [time, setTime] = useState('');
+  const [distance, setDistance] = useState('');
 
-  // Завантаження початкових даних
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        // Завантажуємо і вправи, і теги одночасно
         const [exercisesData, tagsData] = await Promise.all([
           getExercises(),
           getTags()
@@ -46,21 +45,41 @@ export default function CreateTemplatePage() {
         if (isEditMode) {
           const templateData = await getTemplateById(id);
 
-          if (Array.isArray(templateData) && templateData.length > 0) {
-              setTemplateName(templateData[0].template_name || 'Без назви');
-          } else {
-              setTemplateName('Без назви'); 
+          let tName = 'Без назви';
+          let exList = [];
+
+          if (Array.isArray(templateData)) {
+            tName = templateData[0]?.template_name || templateData[0]?.name || 'Без назви';
+            exList = templateData;
+          } else if (templateData && typeof templateData === 'object') {
+            tName = templateData.template_name || templateData.name || 'Без назви';
+            exList = templateData.exercises || [];
           }
 
-          const loadedExercises = (Array.isArray(templateData) ? templateData : []).map((ex, index) => ({
-            id: `loaded-${ex.exercise_id}-${index}`, 
-            exercise_id: ex.exercise_id,
-            name: ex.name, 
-            type: ex.type || 'bodyweight',
-            sets: ex.target_sets || '',
-            reps: ex.target_reps || '',
-            weight: ex.target_weight || ''
-          }));
+          setTemplateName(tName);
+
+          const loadedExercises = exList.map((ex, index) => {
+            const exId = ex.exercise_id || ex.id;
+            
+            // --- РЕШЕНИЕ ПРОБЛЕМЫ ТУТ ---
+            // Ищем оригинальное упражнение в базе, чтобы ТОЧНО узнать его тип, 
+            // даже если бэкенд забыл его прислать вместе с шаблоном
+            const realExercise = exercisesData.find(d => d.id === Number(exId));
+            const realType = realExercise?.type || ex.exercise_type || ex.type || 'bodyweight';
+            const realName = realExercise?.name || ex.exercise_name || ex.name || 'Вправа';
+
+            return {
+              id: `loaded-${exId}-${index}`, 
+              exercise_id: exId,
+              name: realName, 
+              type: realType, 
+              sets: ex.target_sets || ex.sets || '',
+              reps: ex.target_reps || ex.reps || '',
+              weight: ex.target_weight || ex.weight || '',
+              time: ex.target_time || ex.time || '',
+              distance: ex.target_distance || ex.distance || ''
+            };
+          });
           
           setSelectedExercises(loadedExercises);
         }
@@ -72,7 +91,6 @@ export default function CreateTemplatePage() {
     fetchInitialData();
   }, [id, isEditMode]);
 
-  // --- ЛОГІКА ФІЛЬТРАЦІЇ ДЛЯ ВИПАДНОГО СПИСКУ ---
   const toggleFilterTag = (tagId) => {
     if (filterTags.includes(tagId)) {
       setFilterTags(filterTags.filter(id => id !== tagId));
@@ -81,15 +99,12 @@ export default function CreateTemplatePage() {
     }
   };
 
-  // Фільтруємо вправи з бази за вибраними тегами
   const filteredDbExercises = dbExercises.filter(ex => {
     if (filterTags.length === 0) return true; 
     const exTagIds = ex.tags ? ex.tags.map(t => t.id) : [];
     return filterTags.every(ft => exTagIds.includes(ft)); 
   });
 
-  // Розумне скидання: якщо відфільтрували і поточна вибрана вправа зникла зі списку, 
-  // автоматично вибираємо першу доступну
   useEffect(() => {
     if (filteredDbExercises.length > 0) {
       const isValid = filteredDbExercises.find(ex => ex.id === Number(currentExerciseId));
@@ -99,7 +114,6 @@ export default function CreateTemplatePage() {
     }
   }, [filterTags, filteredDbExercises, currentExerciseId]);
 
-  // Визначаємо тип вибраної в модалці вправи
   const selectedExInfo = dbExercises.find(ex => ex.id === Number(currentExerciseId));
   const currentExType = selectedExInfo?.type || 'bodyweight';
 
@@ -107,6 +121,8 @@ export default function CreateTemplatePage() {
     setSets('');
     setReps('');
     setWeight('');
+    setTime('');
+    setDistance('');
   };
 
   const handleAddExercise = (e) => {
@@ -116,13 +132,15 @@ export default function CreateTemplatePage() {
     setSelectedExercises([
       ...selectedExercises,
       {
-        id: crypto.randomUUID(), 
+        id: `new-${Date.now()}-${Math.floor(Math.random() * 1000)}`, 
         exercise_id: currentExerciseId,
         name: selectedExInfo?.name || 'Вправа',
         type: currentExType, 
         sets: sets,
         reps: reps,
-        weight: weight
+        weight: weight,
+        time: time,
+        distance: distance
       }
     ]);
     setIsModalOpen(false);
@@ -155,7 +173,9 @@ export default function CreateTemplatePage() {
         exercise_id: parseInt(ex.exercise_id, 10),
         target_sets: ex.sets ? parseInt(ex.sets, 10) : null,
         target_reps: ex.reps ? parseInt(ex.reps, 10) : null,
-        target_weight: ex.weight ? parseFloat(ex.weight) : null 
+        target_weight: ex.weight ? parseFloat(ex.weight) : null,
+        target_time: ex.time ? parseInt(ex.time, 10) : null,
+        target_distance: ex.distance ? parseFloat(ex.distance) : null
       }))
     };
 
@@ -203,6 +223,45 @@ export default function CreateTemplatePage() {
             className={styles.numberInput} 
           />
           <span className={styles.inputLabel}>повторень</span>
+        </div>
+      );
+    }
+
+    if (item.type === 'cardio') {
+      return (
+        <div className={styles.exerciseInputs}>
+          <input 
+            type="number" 
+            value={item.time} 
+            onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
+            placeholder="0" 
+            className={styles.numberInput} 
+          />
+          <span className={styles.inputLabel}>хв</span>
+
+          <input 
+            type="number" 
+            value={item.distance} 
+            onChange={(e) => updateExerciseDetail(item.id, 'distance', e.target.value)} 
+            placeholder="0" 
+            className={styles.numberInput} 
+          />
+          <span className={styles.inputLabel}>км</span>
+        </div>
+      );
+    }
+
+    if (item.type === 'time') {
+      return (
+        <div className={styles.exerciseInputs}>
+          <input 
+            type="number" 
+            value={item.time} 
+            onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
+            placeholder="0" 
+            className={styles.numberInput} 
+          />
+          <span className={styles.inputLabel}>хв</span>
         </div>
       );
     }
@@ -289,7 +348,6 @@ export default function CreateTemplatePage() {
       >
         <form onSubmit={handleAddExercise} className={styles.modalForm}>
           
-          {/* --- БЛОК ФІЛЬТРІВ ЗА ТЕГАМИ --- */}
           {allTags.length > 0 && (
             <div className={styles.tagsContainer}>
               {allTags.map(tag => (
@@ -304,7 +362,6 @@ export default function CreateTemplatePage() {
             </div>
           )}
 
-          {/* ВИПАДНИЙ СПИСОК (вже відфільтрований) */}
           <select 
             value={currentExerciseId} 
             onChange={(e) => {
@@ -321,7 +378,6 @@ export default function CreateTemplatePage() {
             )}
           </select>
           
-          {/* Динамічні інпути (Вага, Підходи, Повторення) */}
           {currentExType === 'strength' && currentExerciseId !== '' ? (
             <div className={styles.modalInputsRow}>
               <input 
@@ -345,6 +401,36 @@ export default function CreateTemplatePage() {
                 placeholder="Повторення" 
                 value={reps} 
                 onChange={(e) => setReps(e.target.value)} 
+                required 
+                className={styles.modalInput} 
+              />
+            </div>
+          ) : currentExType === 'cardio' && currentExerciseId !== '' ? (
+            <div className={styles.modalInputsRow}>
+              <input 
+                type="number" 
+                placeholder="Час (хв)" 
+                value={time} 
+                onChange={(e) => setTime(e.target.value)} 
+                required 
+                className={styles.modalInput} 
+              />
+              <input 
+                type="number" 
+                placeholder="Відстань (км)" 
+                value={distance} 
+                onChange={(e) => setDistance(e.target.value)} 
+                required 
+                className={styles.modalInput} 
+              />
+            </div>
+          ) : currentExType === 'time' && currentExerciseId !== '' ? (
+            <div className={styles.modalInputsRow}>
+              <input 
+                type="number" 
+                placeholder="Час (хв)" 
+                value={time} 
+                onChange={(e) => setTime(e.target.value)} 
                 required 
                 className={styles.modalInput} 
               />

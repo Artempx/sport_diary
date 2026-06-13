@@ -276,3 +276,35 @@
   font-size: 13px;
   margin-left: 6px;
 }
+
+
+.historyFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.historySelect {
+  padding: 10px 14px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  min-width: 200px;
+  transition: border-color 0.2s;
+}
+
+.historySelect:focus {
+  border-color: #a855f7;
+}
+
+.emptyTable {
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
+  font-size: 14px;
+}

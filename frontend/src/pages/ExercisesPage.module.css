@@ -100,7 +100,7 @@
   background-color: rgba(239, 68, 68, 0.1);
 }
 
-/* Стили модалки формы */
+
 .modalForm {
   display: flex;
   flex-direction: column;
@@ -172,7 +172,7 @@
   gap: 4px;
 }
 
-/* Фильтры над списком */
+
 .filtersSection {
   margin-top: 20px;
   padding-bottom: 15px;
@@ -185,7 +185,7 @@
   margin-bottom: 10px;
 }
 
-/* Контейнер для тэгов */
+
 .tagsContainer {
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +218,6 @@
   border-color: #a855f7 !important;
 }
 
-/* Поле добавления нового тэга */
 .newTagWrapper {
   display: flex;
   gap: 8px;
@@ -255,7 +254,7 @@
   background-color: #475569;
 }
 
-/* Тэги внутри карточки упражнения */
+
 .cardTags {
   display: flex;
   flex-wrap: wrap;
@@ -274,7 +273,6 @@
 
 
 
-/* Стиль самого хрестика */
 .deleteTagBtn {
   display: flex;
   align-items: center;
@@ -291,6 +289,6 @@
 }
 
 .deleteTagBtn:hover {
-  color: #ef4444; /* Стає червоним при наведенні */
+  color: #ef4444; 
   transform: scale(1.2);
 }

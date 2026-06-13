@@ -41,7 +41,6 @@ export default function WorkoutScreen() {
         const startTimestamp = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
         setStartedAt(startTimestamp);
 
-
         const sortedData = data.sort((a, b) => a.order_index - b.order_index);
         setExercises(sortedData);
         
@@ -49,21 +48,26 @@ export default function WorkoutScreen() {
         sortedData.forEach(ex => {
           const setsCount = ex.target_sets || 3; 
           
-          
+          // Тепер ми маємо всі 4 окремих цільових поля!
           const defaultReps = ex.target_reps ? ex.target_reps.toString() : '';
           const defaultWeight = ex.target_weight ? ex.target_weight.toString() : '';
+          const defaultDistance = ex.target_distance ? ex.target_distance.toString() : '';
+          const defaultTime = ex.target_time ? ex.target_time.toString() : '';
+          
           initialState[ex.order_index] = {
             exercise_id: ex.exercise_id,
             type: ex.type || 'strength', 
             target_sets: ex.target_sets,
             target_reps: ex.target_reps, 
             target_weight: ex.target_weight,
+            target_distance: ex.target_distance, // Зберегли
+            target_time: ex.target_time,         // Зберегли
             
             sets: Array.from({ length: setsCount }).map(() => ({ 
               reps: defaultReps,       
               weight: defaultWeight,              
-              distance: '', 
-              duration: defaultReps,   
+              distance: defaultDistance, // Чітко беремо відстань
+              duration: defaultTime,     // Чітко беремо час (у хвилинах)
               completed_at: null 
             }))
           };
@@ -84,7 +88,7 @@ export default function WorkoutScreen() {
     setResults(prev => {
       const updatedSets = [...prev[orderIndex].sets];
       updatedSets[setIndex][field] = value;
-      updatedSets[setIndex].completed_at = null; // Знімаємо галочку при зміні
+      updatedSets[setIndex].completed_at = null; 
       return { ...prev, [orderIndex]: { ...prev[orderIndex], sets: updatedSets } };
     });
   };
@@ -95,7 +99,6 @@ export default function WorkoutScreen() {
       let currentVal = parseFloat(updatedSets[setIndex][field]) || 0;
       let newVal = Math.max(0, currentVal + delta);
       
-      // Фікс для JavaScript, щоб не було чисел типу 2.50000000001
       newVal = Number(newVal.toFixed(2));
       
       updatedSets[setIndex][field] = newVal.toString();
@@ -137,6 +140,7 @@ export default function WorkoutScreen() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const endTimestamp = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    
     const payload = {
       template_id: parseInt(templateId),
       schedule_id: parseInt(scheduleId) || null,
@@ -151,7 +155,6 @@ export default function WorkoutScreen() {
             reps: parseInt(set.reps) || 0,
             weight: parseFloat(set.weight) || 0,
             distance: parseFloat(set.distance) || 0,
-            // Переводимо хвилини з інтерфейсу в секунди для БД
             duration_seconds: (parseFloat(set.duration) || 0) * 60, 
             completed_at: set.completed_at
           }))
@@ -162,6 +165,8 @@ export default function WorkoutScreen() {
           target_sets: exerciseData.target_sets,
           target_reps: exerciseData.target_reps,
           target_weight: exerciseData.target_weight,
+          target_distance: exerciseData.target_distance, // Відправляємо назад
+          target_time: exerciseData.target_time,         // Відправляємо назад
           sets: completedSets 
         };
       }).filter(ex => ex.sets.length > 0)
@@ -184,11 +189,9 @@ export default function WorkoutScreen() {
         });
 
         if (response.ok) {
-          
           if (scheduleId && scheduleId !== 'null' && scheduleId !== 'undefined') {
             await SecureStore.setItemAsync(`done_plan_${scheduleId}`, 'true');
           }
-          
           
           Alert.alert(
             'Супер! 🦾',                             
@@ -201,9 +204,7 @@ export default function WorkoutScreen() {
             ]
           );
           return; 
-          
         } else {
-          
           const errText = await response.text();
           console.log("Відмова сервера:", errText);
           Alert.alert('Помилка сервера', `Сервер повернув код: ${response.status}`);
@@ -228,7 +229,6 @@ export default function WorkoutScreen() {
     }
   };
 
-  
   const renderControlGroup = (orderIndex, setIndex, field, step, placeholder) => (
     <View style={styles.controlGroup}>
       <TouchableOpacity style={styles.adjustBtn} onPress={() => adjustValue(orderIndex, setIndex, field, -step)}>
@@ -265,15 +265,16 @@ export default function WorkoutScreen() {
               
               <View style={styles.exerciseHeader}>
                 <Text style={styles.exerciseName}>{exercise.name}</Text>
+                
+                {/* Правильний вивід плану з використанням нових полів */}
                 <Text style={styles.targetText}>
                   {isStrength && `План: ${exercise.target_sets}x${exercise.target_reps} ${exercise.target_weight ? `(${exercise.target_weight}кг)` : ''}`}
                   {isBodyweight && `План: ${exercise.target_sets}x${exercise.target_reps}`}
-                  {isCardio && `План: ${exercise.target_sets} підходів`}
-                  {isTime && `План: ${exercise.target_sets} підходів`}
+                  {isCardio && `План: ${exercise.target_sets} підх. ${exercise.target_distance ? `по ${exercise.target_distance} км` : ''} ${exercise.target_time ? `(${exercise.target_time} хв)` : ''}`}
+                  {isTime && `План: ${exercise.target_sets} підх. ${exercise.target_time ? `по ${exercise.target_time} хв` : ''}`}
                 </Text>
               </View>
 
-              {/* ДИНАМІЧНІ ЗАГОЛОВКИ ТАБЛИЦІ */}
               <View style={styles.rowLabels}>
                 <Text style={styles.labelNum}>Підхід</Text>
                 {isStrength && (
@@ -306,7 +307,6 @@ export default function WorkoutScreen() {
                       <Text style={styles.setNumberText}>{index + 1}</Text>
                     </View>
 
-                    {/* ДИНАМІЧНІ ПОЛЯ ВВОДУ */}
                     {isStrength && (
                       <>
                         {renderControlGroup(exercise.order_index, index, 'weight', 2.5, '-')}
@@ -333,7 +333,6 @@ export default function WorkoutScreen() {
                       </>
                     )}
 
-                    {/* Галочка */}
                     <TouchableOpacity 
                       style={[styles.checkBtn, isDone && styles.checkBtnDone]} 
                       onPress={() => toggleSetCompletion(exercise.order_index, index)}
@@ -347,7 +346,6 @@ export default function WorkoutScreen() {
                 );
               })}
 
-              {/* Кнопка додавання підходу (має бути тут, ОДИН раз) */}
               <TouchableOpacity onPress={() => addExtraSet(exercise.order_index)}>
                 <Text style={styles.addSetText}>+ додати підхід</Text>
               </TouchableOpacity>
@@ -373,69 +371,22 @@ const styles = StyleSheet.create({
   exerciseHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   exerciseName: { fontSize: 16, fontWeight: 'bold', flex: 1 },
   targetText: { fontSize: 14, color: '#7f8c8d' },
-  
-  // Вирівнювання колонок заголовків точно під інпути
   rowLabels: { flexDirection: 'row', marginBottom: 5, paddingHorizontal: 5, alignItems: 'center' },
   labelNum: { width: 35, fontSize: 11, color: '#95a5a6', textAlign: 'center' },
   labelInputSection: { flex: 1, fontSize: 11, color: '#95a5a6', textAlign: 'center' },
   labelDone: { width: 45, fontSize: 11, color: '#95a5a6', textAlign: 'center' },
-  
-  // Головний контейнер рядка підходу
-  setRow: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', // Рівномірно розподіляємо елементи по ширині
-    marginBottom: 8, 
-    paddingVertical: 5, 
-    borderRadius: 8 
-  },
+  setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingVertical: 5, borderRadius: 8 },
   setRowDone: { backgroundColor: '#e8f8f5' }, 
-  
   setNumberCircle: { width: 25, height: 25, borderRadius: 12.5, backgroundColor: '#ecf0f1', justifyContent: 'center', alignItems: 'center', marginLeft: 5 },
   setNumberText: { fontWeight: 'bold', color: '#7f8c8d', fontSize: 12 },
-  
-  // ГРУПА КОНТРОЛЮ: Тепер вона займає пропорційну частину рядка і не тисне на сусідів
-  controlGroup: { 
-    flex: 1, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginHorizontal: 2
-  },
-  
-  // КНОПКИ + та -
-  adjustBtn: { 
-    width: 26, 
-    height: 35, 
-    backgroundColor: '#f1f2f6', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    borderRadius: 6 
-  },
+  controlGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginHorizontal: 2 },
+  adjustBtn: { width: 26, height: 35, backgroundColor: '#f1f2f6', justifyContent: 'center', alignItems: 'center', borderRadius: 6 },
   adjustBtnText: { fontSize: 16, color: '#2f3640', fontWeight: 'bold' },
-  
-  // ІНПУТ: Жорстко фіксуємо ширину і прибираємо всі відступи Android
-  input: { 
-    width: 42, 
-    height: 35, 
-    borderWidth: 1, 
-    borderColor: '#e0e0e0', 
-    borderRadius: 6, 
-    textAlign: 'center', 
-    fontSize: 14, 
-    marginHorizontal: 2, 
-    backgroundColor: '#fafafa',
-    paddingVertical: 0,   // Важливо для Android: обнуляємо висоту каретки вводу
-    paddingHorizontal: 0, // Важливо: текст не буде з'їжджати вбік
-    includeFontPadding: false // Вимикає системні шрифтові відступи Android по вертикалі
-  },
-  
-  // КНОПКА ГАЛОЧКИ
+  input: { width: 42, height: 35, borderWidth: 1, borderColor: '#e0e0e0', borderRadius: 6, textAlign: 'center', fontSize: 14, marginHorizontal: 2, backgroundColor: '#fafafa', paddingVertical: 0, paddingHorizontal: 0, includeFontPadding: false },
   checkBtn: { width: 35, height: 35, borderRadius: 8, backgroundColor: '#ecf0f1', justifyContent: 'center', alignItems: 'center', marginRight: 5, marginLeft: 5 },
   checkBtnDone: { backgroundColor: '#2ecc71' },
   checkBtnText: { fontSize: 16, fontWeight: 'bold', color: 'transparent' },
   checkBtnTextDone: { color: 'white' },
-  
   addSetText: { textAlign: 'center', color: '#3498db', marginTop: 10, fontWeight: '600', paddingVertical: 10 },
   buttonContainer: { padding: 15, backgroundColor: 'white', borderTopWidth: 1, borderColor: '#eee' },
 });

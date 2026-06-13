@@ -99,6 +99,51 @@ class StatsModel {
                 ];
             }
         }
+        $sqlHistory = "
+            SELECT 
+                DATE(w.ended_at) as date,
+                e.name as exercise_name,
+                set_table.reps,
+                set_table.weight,
+                we.id as workout_exercise_id
+            FROM workouts w
+            JOIN workout_schedule ws ON w.schedule_id = ws.id
+            JOIN workout_exercises we ON we.workout_id = w.id
+            JOIN exercises e ON we.exercise_id = e.id
+            JOIN sets set_table ON set_table.workout_exercise_id = we.id
+            WHERE ws.user_id = :uid AND w.ended_at IS NOT NULL
+            ORDER BY w.ended_at DESC, we.id ASC, set_table.id ASC
+            LIMIT 100
+        ";
+        
+        $stmtHistory = $this->db->prepare($sqlHistory);
+        $stmtHistory->execute(['uid' => $userId]);
+        $historyRows = $stmtHistory->fetchAll(PDO::FETCH_ASSOC);
+
+        // Группируем "плоские" строки из БД в красивый JSON
+        $historyData = [];
+        foreach ($historyRows as $row) {
+            $weId = $row['workout_exercise_id']; // Уникальный ID упражнения в рамках тренировки
+            
+            // Если мы еще не начали собирать это упражнение - создаем для него "каркас"
+            if (!isset($historyData[$weId])) {
+                $historyData[$weId] = [
+                    'date' => $row['date'],
+                    'exercise_name' => $row['exercise_name'],
+                    'sets' => []
+                ];
+            }
+            
+            // Заталкиваем подход в массив sets
+            $historyData[$weId]['sets'][] = [
+                'reps' => (int)$row['reps'],
+                'weight' => (float)$row['weight']
+            ];
+        }
+
+        // array_values сбрасывает ключи массива (чтобы JSON был массивом [...], а не объектом {"23": {...}})
+        // array_slice оставляет только 10 последних упражнений, чтобы таблица на фронте не была бесконечной
+        $stats['history'] = array_slice(array_values($historyData), 0, 10);
 
         return $stats;
     }
