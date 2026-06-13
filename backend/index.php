@@ -1,8 +1,4 @@
 <?php
-ob_end_clean(); // очищаем буфер если есть
-header('Content-Type: text/plain');
-echo "test";
-die();
 header("Access-Control-Allow-Origin: *"); 
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, Accept");
