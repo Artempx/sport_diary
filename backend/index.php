@@ -1,7 +1,7 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-echo "PHP работает";
+ob_end_clean(); // очищаем буфер если есть
+header('Content-Type: text/plain');
+echo "test";
 die();
 header("Access-Control-Allow-Origin: *"); 
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
