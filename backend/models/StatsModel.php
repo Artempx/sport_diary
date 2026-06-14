@@ -13,7 +13,7 @@ class StatsModel {
             'tracked_exercises' => []
         ];
 
-        // 1. ОБЩАЯ СТАТИСТИКА
+        
         $sqlGeneral = "
             SELECT 
                 (SELECT COUNT(*) 
@@ -33,28 +33,31 @@ class StatsModel {
         $stats['general']['workouts_this_week'] = (int)$stats['general']['workouts_this_week'];
         $stats['general']['workouts_last_week'] = (int)$stats['general']['workouts_last_week'];
 
-        // 2. ОТСЛЕЖИВАЕМЫЕ УПРАЖНЕНИЯ (МАКСИМУМЫ)
+        
         if (!empty($trackedExerciseIds)) {
             
-            // Получаем информацию об упражнениях (чтобы знать их тип)
             $placeholders = str_repeat('?,', count($trackedExerciseIds) - 1) . '?';
             $sqlNames = "SELECT id, name, type FROM exercises WHERE id IN ($placeholders)";
             $stmtNames = $this->db->prepare($sqlNames);
             $stmtNames->execute($trackedExerciseIds);
             $exercisesInfo = $stmtNames->fetchAll(PDO::FETCH_ASSOC);
 
-            // Ищем МАКСИМАЛЬНЫЙ ВЕС и МАКСИМАЛЬНЫЕ ПОВТОРЕНИЯ
+            
             $sqlProgress = "
                 SELECT 
                     MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 14 DAY) THEN set_table.weight ELSE 0 END) as recent_max_weight,
                     MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 14 DAY) THEN set_table.reps ELSE 0 END) as recent_max_reps,
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 14 DAY) THEN set_table.distance ELSE 0 END) as recent_max_distance,
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 14 DAY) THEN set_table.duration_seconds ELSE 0 END) as recent_max_duration,
                     
-                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) 
-                             AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
                              THEN set_table.weight ELSE 0 END) as past_max_weight,
-                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) 
-                             AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
-                             THEN set_table.reps ELSE 0 END) as past_max_reps
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
+                             THEN set_table.reps ELSE 0 END) as past_max_reps,
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
+                             THEN set_table.distance ELSE 0 END) as past_max_distance,
+                    MAX(CASE WHEN w.ended_at >= DATE_SUB(CURDATE(), INTERVAL 28 DAY) AND w.ended_at < DATE_SUB(CURDATE(), INTERVAL 14 DAY) 
+                             THEN set_table.duration_seconds ELSE 0 END) as past_max_duration
                              
                 FROM sets set_table
                 JOIN workout_exercises we ON set_table.workout_exercise_id = we.id
@@ -71,10 +74,19 @@ class StatsModel {
                 ]);
                 $progress = $stmtProgress->fetch(PDO::FETCH_ASSOC);
 
-                // Если это упражнение со своим весом - смотрим на повторения, иначе на вес
-                $isBodyweight = ($ex['type'] === 'bodyweight' || $ex['type'] === 'cardio');
-
-                if ($isBodyweight) {
+                
+                if ($ex['type'] === 'cardio') {
+                    
+                    if ((float)$progress['recent_max_distance'] > 0 || (float)$progress['past_max_distance'] > 0) {
+                        $recentMax = (float)$progress['recent_max_distance'];
+                        $pastMax = (float)$progress['past_max_distance'];
+                        $metric = 'distance'; // Фронт может дописать "км" или "м"
+                    } else {
+                        $recentMax = (int)$progress['recent_max_duration'];
+                        $pastMax = (int)$progress['past_max_duration'];
+                        $metric = 'time'; // Фронт может перевести секунды в минуты
+                    }
+                } elseif ($ex['type'] === 'bodyweight') {
                     $recentMax = (int)$progress['recent_max_reps'];
                     $pastMax = (int)$progress['past_max_reps'];
                     $metric = 'reps';
@@ -84,13 +96,13 @@ class StatsModel {
                     $metric = 'kg';
                 }
 
-                // Логика нового рекорда (если раньше не было тренировок)
                 $isNewRecord = ($pastMax == 0 && $recentMax > 0);
                 $trend = $recentMax - $pastMax;
 
                 $stats['tracked_exercises'][] = [
                     'id' => (int)$ex['id'],
                     'name' => $ex['name'],
+                    'type' => $ex['type'], 
                     'metric' => $metric,
                     'recent_max' => $recentMax,
                     'past_max' => $pastMax,
@@ -99,12 +111,17 @@ class StatsModel {
                 ];
             }
         }
+
+        
         $sqlHistory = "
             SELECT 
                 DATE(w.ended_at) as date,
                 e.name as exercise_name,
+                e.type as exercise_type,
                 set_table.reps,
                 set_table.weight,
+                set_table.distance,
+                set_table.duration_seconds,
                 we.id as workout_exercise_id
             FROM workouts w
             JOIN workout_schedule ws ON w.schedule_id = ws.id
@@ -120,29 +137,28 @@ class StatsModel {
         $stmtHistory->execute(['uid' => $userId]);
         $historyRows = $stmtHistory->fetchAll(PDO::FETCH_ASSOC);
 
-        // Группируем "плоские" строки из БД в красивый JSON
         $historyData = [];
         foreach ($historyRows as $row) {
-            $weId = $row['workout_exercise_id']; // Уникальный ID упражнения в рамках тренировки
+            $weId = $row['workout_exercise_id'];
             
-            // Если мы еще не начали собирать это упражнение - создаем для него "каркас"
             if (!isset($historyData[$weId])) {
                 $historyData[$weId] = [
                     'date' => $row['date'],
                     'exercise_name' => $row['exercise_name'],
+                    'exercise_type' => $row['exercise_type'], 
                     'sets' => []
                 ];
             }
             
-            // Заталкиваем подход в массив sets
+            
             $historyData[$weId]['sets'][] = [
                 'reps' => (int)$row['reps'],
-                'weight' => (float)$row['weight']
+                'weight' => (float)$row['weight'],
+                'distance' => (float)$row['distance'],
+                'duration_seconds' => (int)$row['duration_seconds']
             ];
         }
 
-        // array_values сбрасывает ключи массива (чтобы JSON был массивом [...], а не объектом {"23": {...}})
-        // array_slice оставляет только 10 последних упражнений, чтобы таблица на фронте не была бесконечной
         $stats['history'] = array_slice(array_values($historyData), 0, 10);
 
         return $stats;

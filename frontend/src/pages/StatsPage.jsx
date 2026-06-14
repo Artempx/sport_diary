@@ -20,8 +20,25 @@ const getStorageKey = () => {
   }
 };
 
-const formatSetsData = (sets) => {
+const formatSetsData = (sets, type) => {
   if (!sets || sets.length === 0) return { result: '—', weight: '' };
+
+  if (type === 'cardio') {
+    const times = sets.map(s => {
+      if (s.duration_seconds) return Math.round(s.duration_seconds / 60);
+      return s.time || 0;
+    }).join('/');
+    const dists = sets.map(s => s.distance || 0).join('/');
+    return { result: `${times} хв / ${dists} км`, weight: '' };
+  }
+
+  if (type === 'time') {
+    const times = sets.map(s => {
+      if (s.duration_seconds) return Math.round(s.duration_seconds / 60);
+      return s.time || 0;
+    }).join('/');
+    return { result: `${times} хв`, weight: '' };
+  }
 
   const repsList = sets.map(s => s.reps || 0).join('/');
   const actualResult = `${sets.length} × ${repsList}`;
@@ -50,7 +67,6 @@ export default function StatisticsPage() {
     return saved ? JSON.parse(saved) : [];
   });
   
-  // --- СТЕЙТИ ФІЛЬТРІВ ІСТОРІЇ ---
   const [historyFilterEx, setHistoryFilterEx] = useState('all');
   const [historyFilterPeriod, setHistoryFilterPeriod] = useState('all');
 
@@ -96,28 +112,22 @@ export default function StatisticsPage() {
     localStorage.setItem(storageKey, JSON.stringify(newTracked)); 
   };
 
-  // --- ЛОГІКА ФІЛЬТРАЦІЇ ТАБЛИЦІ ---
-  
-  // 1. Отримуємо унікальні назви вправ для селектора
   const uniqueHistoryExercises = useMemo(() => {
     if (!stats || !stats.history) return [];
     const names = stats.history.map(record => record.exercise_name);
-    return [...new Set(names)]; // Залишаємо тільки унікальні
+    return [...new Set(names)];
   }, [stats]);
 
-  // 2. Фільтруємо історію "на льоту"
   const filteredHistory = useMemo(() => {
     if (!stats || !stats.history) return [];
     
     const now = new Date();
     
     return stats.history.filter(record => {
-      // Перевірка вправи
       if (historyFilterEx !== 'all' && record.exercise_name !== historyFilterEx) {
         return false;
       }
       
-      // Перевірка дати
       if (historyFilterPeriod !== 'all') {
         const recordDate = new Date(record.date);
         const diffMs = now - recordDate;
@@ -149,31 +159,11 @@ export default function StatisticsPage() {
               Минулого тижня: {stats.general.workouts_last_week}
             </span>
           </div>
-
-          <div className={styles.card}>
-            <span className={styles.cardLabel}>Динаміка</span>
-            <span className={styles.cardValue} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {(stats.general.workouts_this_week - stats.general.workouts_last_week) > 0 && (
-                <><TrendingUp color="#10b981" size={28} /><span style={{ color: '#10b981' }}>+{stats.general.workouts_this_week - stats.general.workouts_last_week}</span></>
-              )}
-              {(stats.general.workouts_this_week - stats.general.workouts_last_week) < 0 && (
-                <><TrendingDown color="#ef4444" size={28} /><span style={{ color: '#ef4444' }}>{stats.general.workouts_this_week - stats.general.workouts_last_week}</span></>
-              )}
-              {(stats.general.workouts_this_week - stats.general.workouts_last_week) === 0 && (
-                <><Minus color="#64748b" size={28} /><span style={{ color: '#64748b' }}>0</span></>
-              )}
-            </span>
-            <span className={styles.cardSub}>
-              {(stats.general.workouts_this_week - stats.general.workouts_last_week) > 0 ? 'Більше, ніж минулого тижня' :
-               (stats.general.workouts_this_week - stats.general.workouts_last_week) < 0 ? 'Менше, ніж минулого тижня' : 
-               'Темп стабільний'}
-            </span>
-          </div>
         </div>
       )}
 
       {/* --- ВИБІР ВПРАВ --- */}
-      <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '20px' }}>
         <Activity size={20} color="#a855f7" /> Відстежувати вправи
       </h2>
       <div className={styles.exercisesContainer}>
@@ -198,7 +188,12 @@ export default function StatisticsPage() {
       ) : stats && stats.tracked_exercises && stats.tracked_exercises.length > 0 ? (
         <div className={styles.list}>
           {stats.tracked_exercises.map((ex) => {
-            const unit = ex.metric === 'kg' ? 'кг' : 'повт.';
+            
+            let unit = '';
+            if (ex.metric === 'kg') unit = 'кг';
+            else if (ex.metric === 'distance') unit = 'км';
+            else if (ex.metric === 'time') unit = 'хв';
+            else unit = 'повт.';
 
             return (
               <div key={ex.id} className={styles.listItem}>
@@ -258,7 +253,6 @@ export default function StatisticsPage() {
             <History size={20} color="#a855f7" /> Детальна історія
           </h2>
           
-          {/* Панель фільтрів */}
           <div className={styles.historyFilters}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8' }}>
               <Filter size={16} />
@@ -297,7 +291,7 @@ export default function StatisticsPage() {
               <tbody>
                 {filteredHistory.length > 0 ? (
                   filteredHistory.map((record, idx) => {
-                    const formatted = formatSetsData(record.sets);
+                    const formatted = formatSetsData(record.sets, record.exercise_type);
                     return (
                       <tr key={idx}>
                         <td>{new Date(record.date).toLocaleDateString('uk-UA')}</td>
