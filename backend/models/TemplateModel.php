@@ -5,18 +5,47 @@ class TemplateModel
     private $db;
     
     public function __construct($db){
-        $this->db=$db;
+        $this->db = $db;
+    }
+
+    
+    private function validateExercises($exercises) {
+        if (!is_array($exercises)) {
+            throw new Exception("Дані про вправи передані невірно.");
+        }
+
+        foreach ($exercises as $ex) {
+            // Проверяем каждое поле: если оно существует и меньше нуля — кидаем ошибку
+            if (isset($ex['target_sets']) && $ex['target_sets'] < 0) {
+                throw new Exception("Кількість підходів не може бути від'ємною.");
+            }
+            if (isset($ex['target_reps']) && $ex['target_reps'] < 0) {
+                throw new Exception("Кількість повторень не може бути від'ємною.");
+            }
+            if (isset($ex['target_weight']) && $ex['target_weight'] < 0) {
+                throw new Exception("Вага не може бути від'ємною.");
+            }
+            if (isset($ex['target_distance']) && $ex['target_distance'] < 0) {
+                throw new Exception("Дистанція не може бути від'ємною.");
+            }
+            if (isset($ex['target_time']) && $ex['target_time'] < 0) {
+                throw new Exception("Час не може бути від'ємним.");
+            }
+        }
     }
     
     public function getAllForUser($userId){
         $sql="SELECT id, name FROM workout_templates WHERE user_id= :user_id";
         $stmt=$this->db->prepare($sql);
         $stmt->execute(['user_id' => $userId]);
-        // Добавлено PDO::FETCH_ASSOC, чтобы убрать лишние числовые индексы (0, 1, 2)
         return $stmt->fetchAll(PDO::FETCH_ASSOC); 
     }
 
     public function create($userId, $name, $exercises){
+        
+    
+        $this->validateExercises($exercises);
+
         try{
             $this->db->beginTransaction();
             
@@ -26,7 +55,6 @@ class TemplateModel
 
             $templateId = $this->db->lastInsertId();
 
-            // ДОБАВЛЕНЫ target_distance и target_time
             $sqlEx= "INSERT INTO template_exercises
             (template_id, exercise_id, order_index, target_sets, target_reps, target_weight, target_distance, target_time)
             VALUES (:tid, :eid, :idx, :sets, :reps, :weight, :dist, :time)";
@@ -38,7 +66,6 @@ class TemplateModel
                     'tid' => $templateId, 
                     'eid' => $ex['exercise_id'],
                     'idx' => $index + 1, 
-                    // Добавлено ?? null для защиты от ошибок, если поле не пришло
                     'sets'   => $ex['target_sets'] ?? null, 
                     'reps'   => $ex['target_reps'] ?? null, 
                     'weight' => $ex['target_weight'] ?? null,
@@ -48,15 +75,19 @@ class TemplateModel
             }
 
             $this->db->commit();
-            return true;
+            return $templateId; 
             
         } catch (Exception $e) {
             $this->db->rollBack();
-            return false;
+            throw $e; 
         }
     }
 
     public function update($templateId, $userId, $name, $exercises) {
+        
+        
+        $this->validateExercises($exercises);
+
         try {
             $this->db->beginTransaction();
             
@@ -68,7 +99,6 @@ class TemplateModel
             $delStmt = $this->db->prepare($delSql);
             $delStmt->execute(['tid' => $templateId]);
 
-            // ДОБАВЛЕНЫ target_distance и target_time
             $sqlEx = "INSERT INTO template_exercises
             (template_id, exercise_id, order_index, target_sets, target_reps, target_weight, target_distance, target_time)
             VALUES (:tid, :eid, :idx, :sets, :reps, :weight, :dist, :time)";
@@ -93,7 +123,7 @@ class TemplateModel
 
         } catch (Exception $e) {
             $this->db->rollBack();
-            return $e->getMessage();
+            throw $e; 
         }
     }
     

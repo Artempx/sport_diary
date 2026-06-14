@@ -28,22 +28,28 @@ public function show($currentUserId, $id) {
         }
     }
     public function store($currentUserId) {
-        
+        $data = json_decode(file_get_contents('php://input'), true);
 
-        $data = json_decode(file_get_contents('php://input'),true);
-        if (isset($data['name']) && isset($data['exercises']) && is_array($data['exercises'])){
-            $newId =$this->model->create($currentUserId, $data['name'], $data["exercises"]);
-
-            if($newId){
-                http_response_code(201);
-                echo json_encode(["message" => "Шаблон створено", "id" => $newId], JSON_UNESCAPED_UNICODE);
-            } else {
-                http_response_code(500);
-                echo json_encode(["error" => "Помилка при збереженні шаблону"], JSON_UNESCAPED_UNICODE);
-            }
-        } else {
+        if (empty($data['name']) || empty($data['exercises'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Некоректні дані"], JSON_UNESCAPED_UNICODE);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(["error" => "Не вказано назву або вправи"], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        try {
+            
+            $newId = $this->model->create($currentUserId, $data['name'], $data['exercises']);
+            
+            http_response_code(201);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(["message" => "Шаблон створено", "id" => $newId], JSON_UNESCAPED_UNICODE);
+
+        } catch (Exception $e) {
+            
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(["error" => $e->getMessage()], JSON_UNESCAPED_UNICODE);
         }
     }
 
