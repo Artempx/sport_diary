@@ -12,9 +12,7 @@ const getStorageKey = () => {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(atob(base64));
-    
-    const userId = payload.sub || payload.user_id || payload.id || 'unknown';
-    return `sportlog_tracked_user_${userId}`;
+    return `sportlog_tracked_user_${payload.sub || payload.user_id || payload.id || 'unknown'}`;
   } catch (e) {
     return 'sportlog_tracked_default';
   }
@@ -149,7 +147,6 @@ export default function StatisticsPage() {
     <div className={styles.container}>
       <h1 className={styles.pageTitle}>Статистика</h1>
 
-      {/* --- ЗАГАЛЬНЕ ЗВЕДЕННЯ --- */}
       {stats && stats.general && (
         <div className={styles.grid}>
           <div className={styles.card}>
@@ -162,7 +159,6 @@ export default function StatisticsPage() {
         </div>
       )}
 
-      {/* --- ВИБІР ВПРАВ --- */}
       <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '20px' }}>
         <Activity size={20} color="#a855f7" /> Відстежувати вправи
       </h2>
@@ -182,13 +178,52 @@ export default function StatisticsPage() {
         )}
       </div>
 
-      {/* --- КАРТКИ ВІДСТЕЖУВАНИХ ВПРАВ --- */}
       {isLoading ? (
         <p style={{ color: '#94a3b8' }}>Завантаження даних...</p>
       ) : stats && stats.tracked_exercises && stats.tracked_exercises.length > 0 ? (
         <div className={styles.list}>
           {stats.tracked_exercises.map((ex) => {
             
+            // --- РЕНДЕР ДЛЯ КАРДІО (2 МЕТРИКИ ОДНОЧАСНО) ---
+            if (ex.metric === 'cardio' || ex.type === 'cardio') {
+              return (
+                <div key={ex.id} className={styles.listItem}>
+                  <div className={styles.itemMain}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <span className={styles.itemName}>{ex.name}</span>
+                      {ex.is_new_record && (
+                        <span className={styles.recordBadge}>
+                          <Trophy size={12} /> Рекорд
+                        </span>
+                      )}
+                    </div>
+                    <span className={styles.statsText}>
+                      Максимум: <span style={{ color: '#f8fafc', fontWeight: '500' }}>{ex.recent_max_time} хв / {ex.recent_max_dist} км</span>
+                    </span>
+                  </div>
+
+                  <div className={styles.itemStats} style={{ alignItems: 'flex-end' }}>
+                    <span className={styles.itemWeight}>
+                      {ex.recent_max_time} хв / {ex.recent_max_dist} км
+                    </span>
+                    
+                    <div style={{ display: 'flex', gap: '8px', fontSize: '13px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      {ex.trend_time > 0 && <span className={styles.trendUp}><TrendingUp size={14} /> +{ex.trend_time} хв</span>}
+                      {ex.trend_time < 0 && <span className={styles.trendDown}><TrendingDown size={14} /> {ex.trend_time} хв</span>}
+                      
+                      {ex.trend_dist > 0 && <span className={styles.trendUp}><TrendingUp size={14} /> +{ex.trend_dist} км</span>}
+                      {ex.trend_dist < 0 && <span className={styles.trendDown}><TrendingDown size={14} /> {ex.trend_dist} км</span>}
+                      
+                      {ex.trend_time === 0 && ex.trend_dist === 0 && (
+                        <span className={styles.trendNeutral}><Minus size={14} /> Без змін</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            // --- СТАНДАРТНИЙ РЕНДЕР ДЛЯ ІНШИХ ВПРАВ ---
             let unit = '';
             if (ex.metric === 'kg') unit = 'кг';
             else if (ex.metric === 'distance') unit = 'км';
@@ -246,7 +281,6 @@ export default function StatisticsPage() {
         </div>
       )}
 
-      {/* --- ІСТОРІЯ ТРЕНУВАНЬ (ТАБЛИЦЯ + ФІЛЬТРИ) --- */}
       {stats && stats.history && stats.history.length > 0 && (
         <div className={styles.historySection}>
           <h2 className={styles.sectionTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

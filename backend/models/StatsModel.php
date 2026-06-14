@@ -67,7 +67,7 @@ class StatsModel {
             ";
             $stmtProgress = $this->db->prepare($sqlProgress);
 
-            foreach ($exercisesInfo as $ex) {
+           foreach ($exercisesInfo as $ex) {
                 $stmtProgress->execute([
                     'uid' => $userId,
                     'eid' => $ex['id']
@@ -80,20 +80,27 @@ class StatsModel {
                     if ((float)$progress['recent_max_distance'] > 0 || (float)$progress['past_max_distance'] > 0) {
                         $recentMax = (float)$progress['recent_max_distance'];
                         $pastMax = (float)$progress['past_max_distance'];
-                        $metric = 'distance'; // Фронт может дописать "км" или "м"
+                        $metric = 'км'; 
                     } else {
-                        $recentMax = (int)$progress['recent_max_duration'];
-                        $pastMax = (int)$progress['past_max_duration'];
-                        $metric = 'time'; // Фронт может перевести секунды в минуты
+                        
+                        $recentMax = round((int)$progress['recent_max_duration'] / 60, 1);
+                        $pastMax = round((int)$progress['past_max_duration'] / 60, 1);
+                        $metric = 'хв'; 
                     }
+                
+                } elseif ($ex['type'] === 'time' || ((int)$progress['recent_max_reps'] == 0 && (int)$progress['recent_max_duration'] > 0)) {
+                    $recentMax = round((int)$progress['recent_max_duration'] / 60, 1);
+                    $pastMax = round((int)$progress['past_max_duration'] / 60, 1);
+                    $metric = 'хв';
                 } elseif ($ex['type'] === 'bodyweight') {
+                    
                     $recentMax = (int)$progress['recent_max_reps'];
                     $pastMax = (int)$progress['past_max_reps'];
-                    $metric = 'reps';
+                    $metric = 'раз';
                 } else {
                     $recentMax = (float)$progress['recent_max_weight'];
                     $pastMax = (float)$progress['past_max_weight'];
-                    $metric = 'kg';
+                    $metric = 'кг';
                 }
 
                 $isNewRecord = ($pastMax == 0 && $recentMax > 0);
@@ -103,7 +110,7 @@ class StatsModel {
                     'id' => (int)$ex['id'],
                     'name' => $ex['name'],
                     'type' => $ex['type'], 
-                    'metric' => $metric,
+                    'metric' => $metric, 
                     'recent_max' => $recentMax,
                     'past_max' => $pastMax,
                     'trend' => $isNewRecord ? 0 : $trend,
