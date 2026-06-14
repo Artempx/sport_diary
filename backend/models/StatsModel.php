@@ -76,31 +76,44 @@ class StatsModel {
 
                 
                 if ($ex['type'] === 'cardio') {
+                    $recentMaxDist = (float)$progress['recent_max_distance'];
+                    $pastMaxDist = (float)$progress['past_max_distance'];
                     
-                    if ((float)$progress['recent_max_distance'] > 0 || (float)$progress['past_max_distance'] > 0) {
-                        $recentMax = (float)$progress['recent_max_distance'];
-                        $pastMax = (float)$progress['past_max_distance'];
-                        $metric = 'км'; 
-                    } else {
-                        
-                        $recentMax = round((int)$progress['recent_max_duration'] / 60, 1);
-                        $pastMax = round((int)$progress['past_max_duration'] / 60, 1);
-                        $metric = 'хв'; 
-                    }
+                    $recentMaxTime = round((int)$progress['recent_max_duration'] / 60, 1);
+                    $pastMaxTime = round((int)$progress['past_max_duration'] / 60, 1);
+
+                    $isNewRecord = ($pastMaxDist == 0 && $recentMaxDist > 0) || ($pastMaxTime == 0 && $recentMaxTime > 0);
+
+                    $stats['tracked_exercises'][] = [
+                        'id' => (int)$ex['id'],
+                        'name' => $ex['name'],
+                        'type' => $ex['type'],
+                        'metric' => 'cardio', 
+                        'recent_max_time' => $recentMaxTime,
+                        'recent_max_dist' => $recentMaxDist,
+                        'trend_time' => $isNewRecord ? 0 : ($recentMaxTime - $pastMaxTime),
+                        'trend_dist' => $isNewRecord ? 0 : ($recentMaxDist - $pastMaxDist),
+                        'is_new_record' => $isNewRecord
+                    ];
+                    continue; 
+                } 
                 
-                } elseif ($ex['type'] === 'time' || ((int)$progress['recent_max_reps'] == 0 && (int)$progress['recent_max_duration'] > 0)) {
+                elseif ($ex['type'] === 'time' || ((int)$progress['recent_max_reps'] == 0 && (int)$progress['recent_max_duration'] > 0)) {
                     $recentMax = round((int)$progress['recent_max_duration'] / 60, 1);
                     $pastMax = round((int)$progress['past_max_duration'] / 60, 1);
-                    $metric = 'хв';
-                } elseif ($ex['type'] === 'bodyweight') {
-                    
+                    $metric = 'time'; 
+                } 
+                
+                elseif ($ex['type'] === 'bodyweight') {
                     $recentMax = (int)$progress['recent_max_reps'];
                     $pastMax = (int)$progress['past_max_reps'];
-                    $metric = 'раз';
-                } else {
+                    $metric = 'reps'; 
+                } 
+                
+                else {
                     $recentMax = (float)$progress['recent_max_weight'];
                     $pastMax = (float)$progress['past_max_weight'];
-                    $metric = 'кг';
+                    $metric = 'kg'; 
                 }
 
                 $isNewRecord = ($pastMax == 0 && $recentMax > 0);
