@@ -232,6 +232,15 @@ export default function CreateTemplatePage() {
         <div className={styles.exerciseInputs}>
           <input 
             type="number" 
+            value={item.sets} 
+            onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+            placeholder="1" 
+            className={styles.numberInput} 
+          />
+          <span className={styles.inputLabel}>підх. ×</span>
+
+          <input 
+            type="number" 
             value={item.time} 
             onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
             placeholder="0" 
@@ -254,6 +263,15 @@ export default function CreateTemplatePage() {
     if (item.type === 'time') {
       return (
         <div className={styles.exerciseInputs}>
+          <input 
+            type="number" 
+            value={item.sets} 
+            onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+            placeholder="1" 
+            className={styles.numberInput} 
+          />
+          <span className={styles.inputLabel}>підх. ×</span>
+
           <input 
             type="number" 
             value={item.time} 
@@ -409,10 +427,16 @@ export default function CreateTemplatePage() {
             <div className={styles.modalInputsRow}>
               <input 
                 type="number" 
+                placeholder="Підходи" 
+                value={sets} 
+                onChange={(e) => setSets(e.target.value)} 
+                className={styles.modalInput} 
+              />
+              <input 
+                type="number" 
                 placeholder="Час (хв)" 
                 value={time} 
                 onChange={(e) => setTime(e.target.value)} 
-                required 
                 className={styles.modalInput} 
               />
               <input 
@@ -420,12 +444,18 @@ export default function CreateTemplatePage() {
                 placeholder="Відстань (км)" 
                 value={distance} 
                 onChange={(e) => setDistance(e.target.value)} 
-                required 
                 className={styles.modalInput} 
               />
             </div>
           ) : currentExType === 'time' && currentExerciseId !== '' ? (
             <div className={styles.modalInputsRow}>
+              <input 
+                type="number" 
+                placeholder="Підходи" 
+                value={sets} 
+                onChange={(e) => setSets(e.target.value)} 
+                className={styles.modalInput} 
+              />
               <input 
                 type="number" 
                 placeholder="Час (хв)" 

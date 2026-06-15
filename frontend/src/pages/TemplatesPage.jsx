@@ -126,23 +126,26 @@ export default function TemplatesPage() {
                   <div className={styles.exerciseList}>
                     {templateDetails[tpl.id].map((ex, idx) => {
                       
-                      const exType = ex.type || ex.exercise_type || 'bodyweight';
+                     const exType = ex.type || ex.exercise_type || 'bodyweight';
                       let targetDisplay = '';
 
                       const timeVal = ex.target_time || ex.time;
                       const distanceVal = ex.target_distance || ex.distance;
+                      const setsVal = ex.target_sets || ex.sets || 1; // Читаем подходы
 
                       if (exType === 'cardio') {
                         const parts = [];
                         if (timeVal && parseInt(timeVal, 10) > 0) parts.push(`${timeVal} хв`);
                         if (distanceVal && parseFloat(distanceVal) > 0) parts.push(`${distanceVal} км`);
-                        targetDisplay = parts.length > 0 ? parts.join(' / ') : '—';
+                        const metrics = parts.length > 0 ? parts.join(' / ') : '—';
+                        targetDisplay = setsVal > 1 ? `${setsVal} × [${metrics}]` : metrics;
                       } 
                       else if (exType === 'time') {
-                        targetDisplay = timeVal && parseInt(timeVal, 10) > 0 ? `${timeVal} хв` : '—';
+                        const metrics = timeVal && parseInt(timeVal, 10) > 0 ? `${timeVal} хв` : '—';
+                        targetDisplay = setsVal > 1 ? `${setsVal} × ${metrics}` : metrics;
                       } 
                       else {
-                        targetDisplay = `${ex.target_sets || 0} × ${ex.target_reps || 0}`;
+                        targetDisplay = `${setsVal} × ${ex.target_reps || 0}`;
                         if (exType === 'strength' && ex.target_weight && parseFloat(ex.target_weight) > 0) {
                           targetDisplay += ` [${parseFloat(ex.target_weight)} кг]`;
                         }
