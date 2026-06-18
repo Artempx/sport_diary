@@ -1,6 +1,6 @@
 // src/pages/CreateTemplatePage.jsx
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-dom';
+import { useNavigate, useParams } from 'react-router-dom'; 
 import { Trash2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast'; 
 import Modal from '../components/Modal'; 
@@ -69,6 +69,7 @@ export default function CreateTemplatePage() {
               exercise_id: exId,
               name: realName, 
               type: realType, 
+              
               sets: ex.target_sets || ex.sets || '',
               reps: ex.target_reps || ex.reps || '',
               weight: ex.target_weight || ex.weight || '',
@@ -121,7 +122,6 @@ export default function CreateTemplatePage() {
     setDistance('');
   };
 
-  // Універсальний обробник для інпутів у модалці (блокує від'ємні числа)
   const handleModalNumberChange = (setter) => (e) => {
     const val = e.target.value;
     if (val !== '' && Number(val) < 0) {
@@ -157,7 +157,6 @@ export default function CreateTemplatePage() {
     setSelectedExercises(selectedExercises.filter(ex => ex.id !== exerciseIdToRemove));
   };
 
-  
   const updateExerciseDetail = (exerciseId, field, newValue) => {
     if (newValue !== '' && Number(newValue) < 0) {
       toast.error('Значення не може бути меншим за нуль 🚫');
@@ -170,20 +169,19 @@ export default function CreateTemplatePage() {
 
   const handleSaveTemplate = async () => {
     if (!templateName.trim()) {
-      toast.error('Впиши назву шаблону '); 
+      toast.error('Впиши назву шаблону 📝'); 
       return;
     }
     if (selectedExercises.length === 0) {
-      toast.error('Додай хоча б одну вправу!');
+      toast.error('Додай хоча б одну вправу! 💪');
       return;
     }
 
-    // Фінальна перевірка на всяк випадок
     const hasNegatives = selectedExercises.some(ex => 
       Number(ex.sets) < 0 || Number(ex.reps) < 0 || Number(ex.weight) < 0 || Number(ex.time) < 0 || Number(ex.distance) < 0
     );
     if (hasNegatives) {
-      toast.error('Десь залишилось від\'ємне значення');
+      toast.error('Десь залишилось від\'ємне значення 🛑');
       return;
     }
 
@@ -191,21 +189,22 @@ export default function CreateTemplatePage() {
       name: templateName,
       exercises: selectedExercises.map(ex => ({
         exercise_id: parseInt(ex.exercise_id, 10),
-        target_sets: ex.sets ? parseInt(ex.sets, 10) : null,
-        target_reps: ex.reps ? parseInt(ex.reps, 10) : null,
-        target_weight: ex.weight ? parseFloat(ex.weight) : null,
-        target_time: ex.time ? parseInt(ex.time, 10) : null,
-        target_distance: ex.distance ? parseFloat(ex.distance) : null
+        // Безпечний парсинг: якщо поле порожнє, відправляємо null на бекенд
+        target_sets: (ex.sets !== '' && ex.sets !== null) ? parseInt(ex.sets, 10) : null,
+        target_reps: (ex.reps !== '' && ex.reps !== null) ? parseInt(ex.reps, 10) : null,
+        target_weight: (ex.weight !== '' && ex.weight !== null) ? parseFloat(ex.weight) : null,
+        target_time: (ex.time !== '' && ex.time !== null) ? parseInt(ex.time, 10) : null,
+        target_distance: (ex.distance !== '' && ex.distance !== null) ? parseFloat(ex.distance) : null
       }))
     };
 
     try {
       if (isEditMode) {
         await updateTemplate(id, payload);
-        toast.success('Шаблон успішно оновлено! ');
+        toast.success('Шаблон успішно оновлено! ✅');
       } else {
         await createTemplate(payload); 
-        toast.success('Шаблон успішно створено!');
+        toast.success('Шаблон успішно створено! 🎉');
       }
       navigate('/templates'); 
     } catch (error) {
@@ -361,6 +360,7 @@ export default function CreateTemplatePage() {
               <div className={styles.exerciseHeader}>
                 <span className={styles.exerciseName}>{index + 1}. {item.name}</span>
                 <button 
+                  type="button"
                   onClick={() => removeExercise(item.id)}
                   className={styles.deleteBtn}
                   title="Видалити вправу"
@@ -376,15 +376,15 @@ export default function CreateTemplatePage() {
         )}
       </div>
 
-      <button onClick={() => { resetModalFields(); setIsModalOpen(true); }} className={styles.addExerciseBtn}>
+      <button type="button" onClick={() => { resetModalFields(); setIsModalOpen(true); }} className={styles.addExerciseBtn}>
         <Plus size={18} /> Додати вправу
       </button>
 
       <div className={styles.actionButtons}>
-        <button onClick={() => navigate('/templates')} className={styles.cancelBtn}>
+        <button type="button" onClick={() => navigate('/templates')} className={styles.cancelBtn}>
           Скасувати
         </button>
-        <button onClick={handleSaveTemplate} className={styles.saveBtn}>
+        <button type="button" onClick={handleSaveTemplate} className={styles.saveBtn}>
           {isEditMode ? 'Зберегти зміни' : 'Створити шаблон'}
         </button>
       </div>
@@ -426,6 +426,7 @@ export default function CreateTemplatePage() {
             )}
           </select>
           
+          {/* Знято required з інпутів, щоб дозволити гнучкі шаблони */}
           {currentExType === 'strength' && currentExerciseId !== '' ? (
             <div className={styles.modalInputsRow}>
               <input 
@@ -434,7 +435,6 @@ export default function CreateTemplatePage() {
                 placeholder="Вага (кг)" 
                 value={weight} 
                 onChange={handleModalNumberChange(setWeight)} 
-                required 
                 className={styles.modalInput} 
               />
               <input 
@@ -443,7 +443,6 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
-                required 
                 className={styles.modalInput} 
               />
               <input 
@@ -452,7 +451,6 @@ export default function CreateTemplatePage() {
                 placeholder="Повторення" 
                 value={reps} 
                 onChange={handleModalNumberChange(setReps)} 
-                required 
                 className={styles.modalInput} 
               />
             </div>
@@ -499,7 +497,6 @@ export default function CreateTemplatePage() {
                 placeholder="Час (хв)" 
                 value={time} 
                 onChange={handleModalNumberChange(setTime)} 
-                required 
                 className={styles.modalInput} 
               />
             </div>
@@ -511,7 +508,6 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
-                required 
                 className={styles.modalInput} 
               />
               <input 
@@ -520,7 +516,6 @@ export default function CreateTemplatePage() {
                 placeholder="Повторення" 
                 value={reps} 
                 onChange={handleModalNumberChange(setReps)} 
-                required 
                 className={styles.modalInput} 
               />
             </div>
