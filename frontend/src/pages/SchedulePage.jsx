@@ -307,19 +307,20 @@ export default function SchedulePage() {
                       {selectedDayInfo.exercises.map((ex, idx) => {
                         
                         const exType = ex.exercise_type || ex.type || 'bodyweight'; 
-const exName = ex.exercise_name || ex.name || 'Вправа';
-const exTime = panelStatus === 'completed' ? formatExerciseDuration(ex.sets) : null;
+                        const exName = ex.exercise_name || ex.name || 'Вправа';
+                        const exTime = panelStatus === 'completed' ? formatExerciseDuration(ex.sets) : null;
 
+                        const timeVal = ex.target_time || ex.time;
+                        const distanceVal = ex.target_distance || ex.distance;
 
-const timeVal = ex.target_time || ex.time;
-const distanceVal = ex.target_distance || ex.distance;
+                        let actualResult = '';
+                        let weightDisplay = '';
+                        let targetString = '';
+                        let hasTarget = false;
 
-let actualResult = '';
-let weightDisplay = '';
-let targetString = '';
-let hasTarget = false;
-
-const targetSetsVal = ex.target_sets || 1;
+                        const targetSetsVal = ex.target_sets || 1;
+                        
+                        // --- 1. ФОРМУЄМО ПЛАН (TARGET) ---
                         if (exType === 'cardio') {
                           hasTarget = (timeVal != null && timeVal > 0) || (distanceVal != null && distanceVal > 0);
                           const tArr = [];
@@ -341,15 +342,25 @@ const targetSetsVal = ex.target_sets || 1;
                           }
                         }
 
-                        
+                        // --- 2. ФОРМУЄМО РЕЗУЛЬТАТ (ACTUAL) ---
                         if (ex.sets && ex.sets.length > 0) {
                           if (exType === 'cardio') {
-                            const times = ex.sets.map(s => s.time || 0).join('/');
-                            const dists = ex.sets.map(s => s.distance || 0).join('/');
-                            actualResult = ex.sets.length > 1 ? `${ex.sets.length} × [${times} хв / ${dists} км]` : `${times} хв / ${dists} км`;
+                            const timesArr = ex.sets.map(s => s.duration_seconds ? Math.round(s.duration_seconds / 60) : (s.time || 0));
+                            const distsArr = ex.sets.map(s => s.distance ? parseFloat(s.distance) : 0);
+                            
+                            const timesStr = timesArr.every(t => t === timesArr[0]) ? timesArr[0] : timesArr.join('/');
+                            const distsStr = distsArr.every(d => d === distsArr[0]) ? distsArr[0] : distsArr.join('/');
+                            
+                            actualResult = ex.sets.length > 1 
+                              ? `${ex.sets.length} × [${timesStr} хв / ${distsStr} км]` 
+                              : `${timesStr} хв / ${distsStr} км`;
                           } else if (exType === 'time') {
-                            const times = ex.sets.map(s => s.time || 0).join('/');
-                            actualResult = ex.sets.length > 1 ? `${ex.sets.length} × ${times} хв` : `${times} хв`;
+                            const timesArr = ex.sets.map(s => s.duration_seconds ? Math.round(s.duration_seconds / 60) : (s.time || 0));
+                            const timesStr = timesArr.every(t => t === timesArr[0]) ? timesArr[0] : timesArr.join('/');
+                            
+                            actualResult = ex.sets.length > 1 
+                              ? `${ex.sets.length} × ${timesStr} хв` 
+                              : `${timesStr} хв`;
                           } else {
                             const repsList = ex.sets.map(s => s.reps || 0).join('/');
                             actualResult = `${ex.sets.length} × ${repsList}`;

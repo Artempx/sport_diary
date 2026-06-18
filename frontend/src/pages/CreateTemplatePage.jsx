@@ -1,6 +1,6 @@
 // src/pages/CreateTemplatePage.jsx
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-dom';
 import { Trash2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast'; 
 import Modal from '../components/Modal'; 
@@ -60,10 +60,6 @@ export default function CreateTemplatePage() {
 
           const loadedExercises = exList.map((ex, index) => {
             const exId = ex.exercise_id || ex.id;
-            
-            // --- РЕШЕНИЕ ПРОБЛЕМЫ ТУТ ---
-            // Ищем оригинальное упражнение в базе, чтобы ТОЧНО узнать его тип, 
-            // даже если бэкенд забыл его прислать вместе с шаблоном
             const realExercise = exercisesData.find(d => d.id === Number(exId));
             const realType = realExercise?.type || ex.exercise_type || ex.type || 'bodyweight';
             const realName = realExercise?.name || ex.exercise_name || ex.name || 'Вправа';
@@ -125,6 +121,16 @@ export default function CreateTemplatePage() {
     setDistance('');
   };
 
+  // Універсальний обробник для інпутів у модалці (блокує від'ємні числа)
+  const handleModalNumberChange = (setter) => (e) => {
+    const val = e.target.value;
+    if (val !== '' && Number(val) < 0) {
+      toast.error('Від\'ємні значення заборонені 🚫');
+      return;
+    }
+    setter(val);
+  };
+
   const handleAddExercise = (e) => {
     e.preventDefault();
     if (!currentExerciseId) return;
@@ -151,7 +157,12 @@ export default function CreateTemplatePage() {
     setSelectedExercises(selectedExercises.filter(ex => ex.id !== exerciseIdToRemove));
   };
 
+  
   const updateExerciseDetail = (exerciseId, field, newValue) => {
+    if (newValue !== '' && Number(newValue) < 0) {
+      toast.error('Значення не може бути меншим за нуль 🚫');
+      return;
+    }
     setSelectedExercises(selectedExercises.map(ex => 
       ex.id === exerciseId ? { ...ex, [field]: newValue } : ex
     ));
@@ -159,11 +170,20 @@ export default function CreateTemplatePage() {
 
   const handleSaveTemplate = async () => {
     if (!templateName.trim()) {
-      toast.error('Впиши назву шаблону'); 
+      toast.error('Впиши назву шаблону '); 
       return;
     }
     if (selectedExercises.length === 0) {
       toast.error('Додай хоча б одну вправу!');
+      return;
+    }
+
+    // Фінальна перевірка на всяк випадок
+    const hasNegatives = selectedExercises.some(ex => 
+      Number(ex.sets) < 0 || Number(ex.reps) < 0 || Number(ex.weight) < 0 || Number(ex.time) < 0 || Number(ex.distance) < 0
+    );
+    if (hasNegatives) {
+      toast.error('Десь залишилось від\'ємне значення');
       return;
     }
 
@@ -182,10 +202,10 @@ export default function CreateTemplatePage() {
     try {
       if (isEditMode) {
         await updateTemplate(id, payload);
-        toast.success('Шаблон оновлено');
+        toast.success('Шаблон успішно оновлено! ');
       } else {
         await createTemplate(payload); 
-        toast.success('Шаблон створено');
+        toast.success('Шаблон успішно створено!');
       }
       navigate('/templates'); 
     } catch (error) {
@@ -199,6 +219,7 @@ export default function CreateTemplatePage() {
         <div className={styles.exerciseInputs}>
           <input 
             type="number" 
+            min="0"
             value={item.weight} 
             onChange={(e) => updateExerciseDetail(item.id, 'weight', e.target.value)} 
             placeholder="0" 
@@ -208,6 +229,7 @@ export default function CreateTemplatePage() {
           
           <input 
             type="number" 
+            min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
             placeholder="0" 
@@ -217,6 +239,7 @@ export default function CreateTemplatePage() {
           
           <input 
             type="number" 
+            min="0"
             value={item.reps} 
             onChange={(e) => updateExerciseDetail(item.id, 'reps', e.target.value)} 
             placeholder="0" 
@@ -232,6 +255,7 @@ export default function CreateTemplatePage() {
         <div className={styles.exerciseInputs}>
           <input 
             type="number" 
+            min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
             placeholder="1" 
@@ -241,6 +265,7 @@ export default function CreateTemplatePage() {
 
           <input 
             type="number" 
+            min="0"
             value={item.time} 
             onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
             placeholder="0" 
@@ -250,6 +275,7 @@ export default function CreateTemplatePage() {
 
           <input 
             type="number" 
+            min="0"
             value={item.distance} 
             onChange={(e) => updateExerciseDetail(item.id, 'distance', e.target.value)} 
             placeholder="0" 
@@ -265,6 +291,7 @@ export default function CreateTemplatePage() {
         <div className={styles.exerciseInputs}>
           <input 
             type="number" 
+            min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
             placeholder="1" 
@@ -274,6 +301,7 @@ export default function CreateTemplatePage() {
 
           <input 
             type="number" 
+            min="0"
             value={item.time} 
             onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
             placeholder="0" 
@@ -288,6 +316,7 @@ export default function CreateTemplatePage() {
       <div className={styles.exerciseInputs}>
         <input 
           type="number" 
+          min="0"
           value={item.sets} 
           onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
           placeholder="0" 
@@ -297,6 +326,7 @@ export default function CreateTemplatePage() {
         
         <input 
           type="number" 
+          min="0"
           value={item.reps} 
           onChange={(e) => updateExerciseDetail(item.id, 'reps', e.target.value)} 
           placeholder="0" 
@@ -400,25 +430,28 @@ export default function CreateTemplatePage() {
             <div className={styles.modalInputsRow}>
               <input 
                 type="number" 
+                min="0"
                 placeholder="Вага (кг)" 
                 value={weight} 
-                onChange={(e) => setWeight(e.target.value)} 
+                onChange={handleModalNumberChange(setWeight)} 
                 required 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Підходи" 
                 value={sets} 
-                onChange={(e) => setSets(e.target.value)} 
+                onChange={handleModalNumberChange(setSets)} 
                 required 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Повторення" 
                 value={reps} 
-                onChange={(e) => setReps(e.target.value)} 
+                onChange={handleModalNumberChange(setReps)} 
                 required 
                 className={styles.modalInput} 
               />
@@ -427,23 +460,26 @@ export default function CreateTemplatePage() {
             <div className={styles.modalInputsRow}>
               <input 
                 type="number" 
+                min="0"
                 placeholder="Підходи" 
                 value={sets} 
-                onChange={(e) => setSets(e.target.value)} 
+                onChange={handleModalNumberChange(setSets)} 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Час (хв)" 
                 value={time} 
-                onChange={(e) => setTime(e.target.value)} 
+                onChange={handleModalNumberChange(setTime)} 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Відстань (км)" 
                 value={distance} 
-                onChange={(e) => setDistance(e.target.value)} 
+                onChange={handleModalNumberChange(setDistance)} 
                 className={styles.modalInput} 
               />
             </div>
@@ -451,16 +487,18 @@ export default function CreateTemplatePage() {
             <div className={styles.modalInputsRow}>
               <input 
                 type="number" 
+                min="0"
                 placeholder="Підходи" 
                 value={sets} 
-                onChange={(e) => setSets(e.target.value)} 
+                onChange={handleModalNumberChange(setSets)} 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Час (хв)" 
                 value={time} 
-                onChange={(e) => setTime(e.target.value)} 
+                onChange={handleModalNumberChange(setTime)} 
                 required 
                 className={styles.modalInput} 
               />
@@ -469,17 +507,19 @@ export default function CreateTemplatePage() {
             <div className={styles.modalInputsRow}>
               <input 
                 type="number" 
+                min="0"
                 placeholder="Підходи" 
                 value={sets} 
-                onChange={(e) => setSets(e.target.value)} 
+                onChange={handleModalNumberChange(setSets)} 
                 required 
                 className={styles.modalInput} 
               />
               <input 
                 type="number" 
+                min="0"
                 placeholder="Повторення" 
                 value={reps} 
-                onChange={(e) => setReps(e.target.value)} 
+                onChange={handleModalNumberChange(setReps)} 
                 required 
                 className={styles.modalInput} 
               />
