@@ -1,6 +1,6 @@
 // src/pages/CreateTemplatePage.jsx
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom'; 
+import { useNavigate, useParams } from 'react-router-dom';
 import { Trash2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast'; 
 import Modal from '../components/Modal'; 
@@ -69,7 +69,6 @@ export default function CreateTemplatePage() {
               exercise_id: exId,
               name: realName, 
               type: realType, 
-              
               sets: ex.target_sets || ex.sets || '',
               reps: ex.target_reps || ex.reps || '',
               weight: ex.target_weight || ex.weight || '',
@@ -122,14 +121,33 @@ export default function CreateTemplatePage() {
     setDistance('');
   };
 
+  // --- ЛОГІКА ПЕРЕХОПЛЕННЯ МІНУСІВ ---
+  const preventInvalidInput = (e) => {
+    if (e.key === '-') {
+      e.preventDefault(); // Блокуємо введення мінуса
+      toast.error('Від\'ємні значення заборонені 🚫', { id: 'minus-error' });
+    }
+  };
+
   const handleModalNumberChange = (setter) => (e) => {
     const val = e.target.value;
-    if (val !== '' && Number(val) < 0) {
-      toast.error('Від\'ємні значення заборонені 🚫');
+    if (val.includes('-') || Number(val) < 0) {
+      toast.error('Від\'ємні значення заборонені 🚫', { id: 'minus-error' });
       return;
     }
     setter(val);
   };
+
+  const updateExerciseDetail = (exerciseId, field, newValue) => {
+    if (newValue.includes('-') || Number(newValue) < 0) {
+      toast.error('Значення не може бути меншим за нуль 🚫', { id: 'minus-error' });
+      return;
+    }
+    setSelectedExercises(selectedExercises.map(ex => 
+      ex.id === exerciseId ? { ...ex, [field]: newValue } : ex
+    ));
+  };
+  // ------------------------------------
 
   const handleAddExercise = (e) => {
     e.preventDefault();
@@ -157,16 +175,6 @@ export default function CreateTemplatePage() {
     setSelectedExercises(selectedExercises.filter(ex => ex.id !== exerciseIdToRemove));
   };
 
-  const updateExerciseDetail = (exerciseId, field, newValue) => {
-    if (newValue !== '' && Number(newValue) < 0) {
-      toast.error('Значення не може бути меншим за нуль 🚫');
-      return;
-    }
-    setSelectedExercises(selectedExercises.map(ex => 
-      ex.id === exerciseId ? { ...ex, [field]: newValue } : ex
-    ));
-  };
-
   const handleSaveTemplate = async () => {
     if (!templateName.trim()) {
       toast.error('Впиши назву шаблону 📝'); 
@@ -177,19 +185,10 @@ export default function CreateTemplatePage() {
       return;
     }
 
-    const hasNegatives = selectedExercises.some(ex => 
-      Number(ex.sets) < 0 || Number(ex.reps) < 0 || Number(ex.weight) < 0 || Number(ex.time) < 0 || Number(ex.distance) < 0
-    );
-    if (hasNegatives) {
-      toast.error('Десь залишилось від\'ємне значення 🛑');
-      return;
-    }
-
     const payload = {
       name: templateName,
       exercises: selectedExercises.map(ex => ({
         exercise_id: parseInt(ex.exercise_id, 10),
-        // Безпечний парсинг: якщо поле порожнє, відправляємо null на бекенд
         target_sets: (ex.sets !== '' && ex.sets !== null) ? parseInt(ex.sets, 10) : null,
         target_reps: (ex.reps !== '' && ex.reps !== null) ? parseInt(ex.reps, 10) : null,
         target_weight: (ex.weight !== '' && ex.weight !== null) ? parseFloat(ex.weight) : null,
@@ -221,6 +220,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.weight} 
             onChange={(e) => updateExerciseDetail(item.id, 'weight', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -231,6 +231,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -241,6 +242,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.reps} 
             onChange={(e) => updateExerciseDetail(item.id, 'reps', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -257,6 +259,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="1" 
             className={styles.numberInput} 
           />
@@ -267,6 +270,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.time} 
             onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -277,6 +281,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.distance} 
             onChange={(e) => updateExerciseDetail(item.id, 'distance', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -293,6 +298,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.sets} 
             onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="1" 
             className={styles.numberInput} 
           />
@@ -303,6 +309,7 @@ export default function CreateTemplatePage() {
             min="0"
             value={item.time} 
             onChange={(e) => updateExerciseDetail(item.id, 'time', e.target.value)} 
+            onKeyDown={preventInvalidInput}
             placeholder="0" 
             className={styles.numberInput} 
           />
@@ -318,6 +325,7 @@ export default function CreateTemplatePage() {
           min="0"
           value={item.sets} 
           onChange={(e) => updateExerciseDetail(item.id, 'sets', e.target.value)} 
+          onKeyDown={preventInvalidInput}
           placeholder="0" 
           className={styles.numberInput} 
         />
@@ -328,6 +336,7 @@ export default function CreateTemplatePage() {
           min="0"
           value={item.reps} 
           onChange={(e) => updateExerciseDetail(item.id, 'reps', e.target.value)} 
+          onKeyDown={preventInvalidInput}
           placeholder="0" 
           className={styles.numberInput} 
         />
@@ -426,7 +435,6 @@ export default function CreateTemplatePage() {
             )}
           </select>
           
-          {/* Знято required з інпутів, щоб дозволити гнучкі шаблони */}
           {currentExType === 'strength' && currentExerciseId !== '' ? (
             <div className={styles.modalInputsRow}>
               <input 
@@ -435,6 +443,7 @@ export default function CreateTemplatePage() {
                 placeholder="Вага (кг)" 
                 value={weight} 
                 onChange={handleModalNumberChange(setWeight)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -443,6 +452,7 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -451,6 +461,7 @@ export default function CreateTemplatePage() {
                 placeholder="Повторення" 
                 value={reps} 
                 onChange={handleModalNumberChange(setReps)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
             </div>
@@ -462,6 +473,7 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -470,6 +482,7 @@ export default function CreateTemplatePage() {
                 placeholder="Час (хв)" 
                 value={time} 
                 onChange={handleModalNumberChange(setTime)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -478,6 +491,7 @@ export default function CreateTemplatePage() {
                 placeholder="Відстань (км)" 
                 value={distance} 
                 onChange={handleModalNumberChange(setDistance)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
             </div>
@@ -489,6 +503,7 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -497,6 +512,7 @@ export default function CreateTemplatePage() {
                 placeholder="Час (хв)" 
                 value={time} 
                 onChange={handleModalNumberChange(setTime)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
             </div>
@@ -508,6 +524,7 @@ export default function CreateTemplatePage() {
                 placeholder="Підходи" 
                 value={sets} 
                 onChange={handleModalNumberChange(setSets)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
               <input 
@@ -516,6 +533,7 @@ export default function CreateTemplatePage() {
                 placeholder="Повторення" 
                 value={reps} 
                 onChange={handleModalNumberChange(setReps)} 
+                onKeyDown={preventInvalidInput}
                 className={styles.modalInput} 
               />
             </div>
