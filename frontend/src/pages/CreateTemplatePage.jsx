@@ -9,6 +9,8 @@ import { getTags } from '../api/tags';
 import { createTemplate, updateTemplate, getTemplateById } from '../api/templates';
 import styles from './CreateTemplatePage.module.css';
 
+const DRAFT_KEY = 'sportlog_template_draft';
+
 export default function CreateTemplatePage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -44,7 +46,6 @@ export default function CreateTemplatePage() {
 
         if (isEditMode) {
           const templateData = await getTemplateById(id);
-
           let tName = 'Без назви';
           let exList = [];
 
@@ -61,14 +62,11 @@ export default function CreateTemplatePage() {
           const loadedExercises = exList.map((ex, index) => {
             const exId = ex.exercise_id || ex.id;
             const realExercise = exercisesData.find(d => d.id === Number(exId));
-            const realType = realExercise?.type || ex.exercise_type || ex.type || 'bodyweight';
-            const realName = realExercise?.name || ex.exercise_name || ex.name || 'Вправа';
-
             return {
               id: `loaded-${exId}-${index}`, 
               exercise_id: exId,
-              name: realName, 
-              type: realType, 
+              name: realExercise?.name || ex.exercise_name || ex.name || 'Вправа', 
+              type: realExercise?.type || ex.exercise_type || ex.type || 'bodyweight', 
               sets: ex.target_sets || ex.sets || '',
               reps: ex.target_reps || ex.reps || '',
               weight: ex.target_weight || ex.weight || '',
@@ -78,6 +76,21 @@ export default function CreateTemplatePage() {
           });
           
           setSelectedExercises(loadedExercises);
+        } else {
+          
+          const savedDraft = localStorage.getItem(DRAFT_KEY);
+          if (savedDraft) {
+            try {
+              const { name, exercises } = JSON.parse(savedDraft);
+              if (name || exercises.length > 0) {
+                setTemplateName(name || '');
+                setSelectedExercises(exercises || []);
+                
+              }
+            } catch (e) {
+              console.error("Помилка парсингу чернетки", e);
+            }
+          }
         }
       } catch (error) {
         console.error("Помилка під час завантаження даних:", error);
@@ -86,6 +99,29 @@ export default function CreateTemplatePage() {
     
     fetchInitialData();
   }, [id, isEditMode]);
+
+  useEffect(() => {
+    if (!isEditMode && (templateName.trim() || selectedExercises.length > 0)) {
+      const draftData = { name: templateName, exercises: selectedExercises };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draftData));
+    }
+  }, [templateName, selectedExercises, isEditMode]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (!isEditMode && (templateName.trim() || selectedExercises.length > 0)) {
+        e.preventDefault();
+        e.returnValue = ''; 
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [templateName, selectedExercises, isEditMode]);
+
+  const clearDraftAndNavigate = () => {
+    localStorage.removeItem(DRAFT_KEY);
+    navigate('/templates');
+  };
 
   const toggleFilterTag = (tagId) => {
     if (filterTags.includes(tagId)) {
@@ -121,18 +157,17 @@ export default function CreateTemplatePage() {
     setDistance('');
   };
 
-  // --- ЛОГІКА ПЕРЕХОПЛЕННЯ МІНУСІВ ---
   const preventInvalidInput = (e) => {
     if (e.key === '-') {
-      e.preventDefault(); // Блокуємо введення мінуса
-      toast.error('Від\'ємні значення заборонені 🚫', { id: 'minus-error' });
+      e.preventDefault();
+      toast.error('Від\'ємні значення заборонені', { id: 'minus-error' });
     }
   };
 
   const handleModalNumberChange = (setter) => (e) => {
     const val = e.target.value;
     if (val.includes('-') || Number(val) < 0) {
-      toast.error('Від\'ємні значення заборонені 🚫', { id: 'minus-error' });
+      toast.error('Від\'ємні значення заборонені', { id: 'minus-error' });
       return;
     }
     setter(val);
@@ -140,14 +175,13 @@ export default function CreateTemplatePage() {
 
   const updateExerciseDetail = (exerciseId, field, newValue) => {
     if (newValue.includes('-') || Number(newValue) < 0) {
-      toast.error('Значення не може бути меншим за нуль 🚫', { id: 'minus-error' });
+      toast.error('Значення не може бути меншим за нуль', { id: 'minus-error' });
       return;
     }
     setSelectedExercises(selectedExercises.map(ex => 
       ex.id === exerciseId ? { ...ex, [field]: newValue } : ex
     ));
   };
-  // ------------------------------------
 
   const handleAddExercise = (e) => {
     e.preventDefault();
@@ -177,11 +211,19 @@ export default function CreateTemplatePage() {
 
   const handleSaveTemplate = async () => {
     if (!templateName.trim()) {
-      toast.error('Впиши назву шаблону 📝'); 
+      toast.error('Впиши назву шаблону'); 
       return;
     }
     if (selectedExercises.length === 0) {
-      toast.error('Додай хоча б одну вправу! 💪');
+      toast.error('Додай хоча б одну вправу!');
+      return;
+    }
+
+    const hasNegatives = selectedExercises.some(ex => 
+      Number(ex.sets) < 0 || Number(ex.reps) < 0 || Number(ex.weight) < 0 || Number(ex.time) < 0 || Number(ex.distance) < 0
+    );
+    if (hasNegatives) {
+      toast.error('Десь залишилось від\'ємне значення');
       return;
     }
 
@@ -205,6 +247,8 @@ export default function CreateTemplatePage() {
         await createTemplate(payload); 
         toast.success('Шаблон успішно створено! 🎉');
       }
+      
+      localStorage.removeItem(DRAFT_KEY);
       navigate('/templates'); 
     } catch (error) {
       toast.error('Помилка: ' + error.message);
@@ -390,7 +434,7 @@ export default function CreateTemplatePage() {
       </button>
 
       <div className={styles.actionButtons}>
-        <button type="button" onClick={() => navigate('/templates')} className={styles.cancelBtn}>
+        <button type="button" onClick={clearDraftAndNavigate} className={styles.cancelBtn}>
           Скасувати
         </button>
         <button type="button" onClick={handleSaveTemplate} className={styles.saveBtn}>

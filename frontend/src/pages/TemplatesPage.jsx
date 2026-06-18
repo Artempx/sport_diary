@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { getTemplates, getTemplateById, deleteTemplate } from '../api/templates';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Edit3, Plus, Trash2 } from 'lucide-react'; 
+import { ChevronDown, ChevronUp, Edit3, Plus, Trash2, Clock } from 'lucide-react'; 
 import styles from './TemplatesPage.module.css';
 
 export default function TemplatesPage() {
@@ -14,8 +14,12 @@ export default function TemplatesPage() {
   const [expandedId, setExpandedId] = useState(null);
   const [templateDetails, setTemplateDetails] = useState({});
 
+  // Стан для перевірки наявності чернетки
+  const [hasDraft, setHasDraft] = useState(false);
+
   useEffect(() => {
     fetchTemplatesData();
+    checkDraft();
   }, []);
 
   const fetchTemplatesData = async () => {
@@ -26,6 +30,21 @@ export default function TemplatesPage() {
       setError(err.message);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Перевіряємо, чи є в localStorage незбережена чернетка
+  const checkDraft = () => {
+    const draft = localStorage.getItem('sportlog_template_draft');
+    if (draft) {
+      try {
+        const parsed = JSON.parse(draft);
+        if (parsed.name || (parsed.exercises && parsed.exercises.length > 0)) {
+          setHasDraft(true);
+        }
+      } catch(e) {
+        console.error("Помилка читання чернетки", e);
+      }
     }
   };
 
@@ -69,8 +88,15 @@ export default function TemplatesPage() {
     <div className={styles.container}>
       <div className={styles.header}>
         <h1 className={styles.pageTitle}>Шаблони тренувань</h1>
-        <Link to="/templates/new" className={styles.createBtn}>
-          <Plus size={18} /> Створити шаблон
+        
+        {/* РОЗУМНА КНОПКА: Змінює вигляд, якщо є чернетка */}
+        <Link 
+          to="/templates/new" 
+          className={styles.createBtn}
+          style={hasDraft ? { backgroundColor: '#f59e0b', color: '#fff' } : {}}
+        >
+          {hasDraft ? <Clock size={18} /> : <Plus size={18} />} 
+          {hasDraft ? 'Продовжити чернетку' : 'Створити шаблон'}
         </Link>
       </div>
 
@@ -131,7 +157,7 @@ export default function TemplatesPage() {
 
                       const timeVal = ex.target_time || ex.time;
                       const distanceVal = ex.target_distance || ex.distance;
-                      const setsVal = ex.target_sets || ex.sets || 1; // Читаем подходы
+                      const setsVal = ex.target_sets || ex.sets || 1;
 
                       if (exType === 'cardio') {
                         const parts = [];

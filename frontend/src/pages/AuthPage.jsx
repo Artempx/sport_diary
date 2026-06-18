@@ -1,6 +1,7 @@
 // src/pages/AuthPage.jsx
 import { useState } from 'react';
 import { authenticateUser } from '../api/auth'; 
+import toast from 'react-hot-toast';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -10,18 +11,24 @@ export default function AuthPage() {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    const cleanEmail = email.trim();
+
     setError(null);
     setIsLoading(true);
 
     try {
-      const data = await authenticateUser(isLogin, email, password, name);
+      const data = await authenticateUser(isLogin, cleanEmail, password, name);
       
       if (data.token) {
         localStorage.setItem('jwt_token', data.token);
-        
         window.location.href = '/schedule'; 
+      } else if (!isLogin) {
+        setPassword(''); 
+        setIsLogin(true); 
+        toast.success('Реєстрація успішна! Тепер увійдіть у свій акаунт.');
       }
     } catch (err) {
       setError(err.message);
@@ -51,7 +58,7 @@ export default function AuthPage() {
       }}>
         
         <h2 style={{ textAlign: 'center', marginBottom: '24px', color: '#fff', letterSpacing: '1px' }}>
-          {isLogin ? 'ВХОД' : 'РЕГИСТРАЦИЯ'}
+          {isLogin ? 'ВХІД' : 'Реєстрація'}
         </h2>
 
         {error && <div style={{ color: '#ff4d4d', paddingBottom: '15px', textAlign: 'center' }}>{error}</div>}
@@ -61,7 +68,7 @@ export default function AuthPage() {
           {!isLogin && (
             <input 
               type="text" 
-              placeholder="Имя" 
+              placeholder="Ім'я" 
               value={name}
               onChange={(e) => setName(e.target.value)} 
               required={!isLogin} 
@@ -103,7 +110,7 @@ export default function AuthPage() {
               transition: 'background 0.3s'
             }}
           >
-            {isLoading ? 'Загрузка...' : (isLogin ? 'Войти' : 'Создать аккаунт')}
+            {isLoading ? 'Загрузка...' : (isLogin ? 'Увійти' : 'Створити аккаунт')}
           </button>
         </form>
 
@@ -125,7 +132,7 @@ export default function AuthPage() {
           onMouseOver={(e) => e.target.style.color = '#fff'}
           onMouseOut={(e) => e.target.style.color = '#888'}
         >
-          {isLogin ? 'Нет аккаунта? Создать' : 'Уже есть аккаунт? Войти'}
+          {isLogin ? 'Немає аккаунта? Створити' : 'Вже є аккаунт? Вхід'}
         </button>
       </div>
     </div>
