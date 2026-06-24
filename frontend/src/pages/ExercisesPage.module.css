@@ -292,3 +292,45 @@
   color: #ef4444; 
   transform: scale(1.2);
 }
+
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px; 
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pageTitle {
+    font-size: 24px;
+  }
+
+  .grid {
+    
+    grid-template-columns: 1fr; 
+    margin-top: 20px;
+  }
+
+  
+  .newTagWrapper {
+    flex-direction: column; 
+  }
+
+  .newTagInput {
+    padding: 12px;
+  }
+
+  .newTagBtn {
+    padding: 12px; 
+    width: 100%; 
+  }
+
+  
+  .modalActions {
+    flex-direction: column-reverse; 
+    gap: 8px;
+  }
+}

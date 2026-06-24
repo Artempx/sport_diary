@@ -14,7 +14,7 @@ export default function HomeScreen() {
   const [userName, setUserName] = useState('');
   const [todayWorkout, setTodayWorkout] = useState(null);
   
-  // --- НОВІ СТЕЙТИ ДЛЯ ШАБЛОНІВ ---
+  
   const [templates, setTemplates] = useState([]); 
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -52,7 +52,7 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
-  // ОНОВЛЕНА ФУНКЦІЯ: тепер вона тягне і розклад, і список всіх шаблонів
+  
   const checkAuthAndFetchData = async () => {
     if (!refreshing) setLoading(true); 
     
@@ -68,9 +68,9 @@ export default function HomeScreen() {
 
       const netState = await NetInfo.fetch();
       
-      // 1. ЗАВАНТАЖЕННЯ ШАБЛОНІВ
+      
       if (netState.isConnected) {
-        // Якщо є інтернет - качаємо з бази і кешуємо
+        
         try {
           const tplResponse = await fetch(`${API_URL}/templates`, {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -85,11 +85,11 @@ export default function HomeScreen() {
           await loadTemplatesFromCache();
         }
       } else {
-        // Якщо офлайн - беремо з кешу
+        
         await loadTemplatesFromCache();
       }
 
-      // 2. ЗАВАНТАЖЕННЯ РОЗКЛАДУ (як було раніше)
+      
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -117,8 +117,7 @@ export default function HomeScreen() {
           }
         }
       } else {
-        // В офлайні ми не знаємо, що там в розкладі на сервері. 
-        // Тому просто дозволяємо юзеру вибрати шаблон вручну.
+        
         setTodayWorkout(null);
       }
 
@@ -136,7 +135,7 @@ export default function HomeScreen() {
     }
   };
 
-  // --- ФУНКЦІЇ ДЛЯ ОФЛАЙН СИНХРОНІЗАЦІЇ (з попереднього кроку) ---
+  
   const syncOfflineWorkouts = async () => {
     try {
       const queueStr = await AsyncStorage.getItem('offlineWorkouts');
@@ -178,7 +177,7 @@ export default function HomeScreen() {
     router.replace('/login');
   };
 
-  // Функція для ручного запуску обраного шаблону
+  
   const startManualWorkout = (selectedTemplate) => {
     setModalVisible(false);
     router.push({ 
@@ -186,7 +185,7 @@ export default function HomeScreen() {
       params: { 
         templateId: selectedTemplate.id,
         workoutName: selectedTemplate.name, 
-        scheduleId: todayWorkout ? todayWorkout.id : null // Якщо плану не було, передаємо null!
+        scheduleId: todayWorkout ? todayWorkout.id : null 
       } 
     });
   };
@@ -229,7 +228,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* --- МОДАЛЬНЕ ВІКНО ВИБОРУ ШАБЛОНУ --- */}
+      
       <Modal visible={modalVisible} animationType="slide" transparent={true} onRequestClose={() => setModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -271,7 +270,7 @@ const styles = StyleSheet.create({
   emptyCard: { backgroundColor: 'white', padding: 30, borderRadius: 15, alignItems: 'center', marginBottom: 20, elevation: 1 },
   logoutBtn: { marginTop: 'auto', marginBottom: 20 },
   
-  // Стилі для модального вікна
+  
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
   modalContent: { backgroundColor: 'white', borderRadius: 20, padding: 20, maxHeight: '80%' },
   modalTitle: { fontSize: 20, fontWeight: 'bold', textAlign: 'center', marginBottom: 15 },

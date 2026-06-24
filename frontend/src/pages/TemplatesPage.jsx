@@ -89,7 +89,7 @@ export default function TemplatesPage() {
       <div className={styles.header}>
         <h1 className={styles.pageTitle}>Шаблони тренувань</h1>
         
-        {/* РОЗУМНА КНОПКА: Змінює вигляд, якщо є чернетка */}
+        
         <Link 
           to="/templates/new" 
           className={styles.createBtn}

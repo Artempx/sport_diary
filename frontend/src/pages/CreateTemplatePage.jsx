@@ -11,6 +11,13 @@ import styles from './CreateTemplatePage.module.css';
 
 const DRAFT_KEY = 'sportlog_template_draft';
 
+const typeLabels = {
+  bodyweight: 'Своя вага',
+  strength: 'Силові',
+  cardio: 'Кардіо',
+  time: 'На час'
+};
+
 export default function CreateTemplatePage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -77,7 +84,6 @@ export default function CreateTemplatePage() {
           
           setSelectedExercises(loadedExercises);
         } else {
-          
           const savedDraft = localStorage.getItem(DRAFT_KEY);
           if (savedDraft) {
             try {
@@ -85,7 +91,6 @@ export default function CreateTemplatePage() {
               if (name || exercises.length > 0) {
                 setTemplateName(name || '');
                 setSelectedExercises(exercises || []);
-                
               }
             } catch (e) {
               console.error("Помилка парсингу чернетки", e);
@@ -242,10 +247,10 @@ export default function CreateTemplatePage() {
     try {
       if (isEditMode) {
         await updateTemplate(id, payload);
-        toast.success('Шаблон успішно оновлено! ✅');
+        toast.success('Шаблон успішно оновлено! ');
       } else {
         await createTemplate(payload); 
-        toast.success('Шаблон успішно створено! 🎉');
+        toast.success('Шаблон успішно створено! ');
       }
       
       localStorage.removeItem(DRAFT_KEY);
@@ -411,7 +416,21 @@ export default function CreateTemplatePage() {
             <div key={item.id} className={styles.exerciseCard}>
               
               <div className={styles.exerciseHeader}>
-                <span className={styles.exerciseName}>{index + 1}. {item.name}</span>
+                {/* ДОДАНО: Відображення типу вправи за допомогою бейджа */}
+                <span className={styles.exerciseName} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  {index + 1}. {item.name}
+                  <span style={{ 
+                    fontSize: '11px', 
+                    color: '#a855f7', 
+                    backgroundColor: 'rgba(168, 85, 247, 0.1)', 
+                    padding: '2px 8px', 
+                    borderRadius: '10px',
+                    fontWeight: 'normal'
+                  }}>
+                    {typeLabels[item.type] || item.type}
+                  </span>
+                </span>
+
                 <button 
                   type="button"
                   onClick={() => removeExercise(item.id)}

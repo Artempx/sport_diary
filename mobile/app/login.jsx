@@ -9,12 +9,24 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-
   const API_URL = 'https://sportlog.alwaysdata.net/index.php'; 
 
+
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(String(email).toLowerCase());
+  };
+
   const handleLogin = async () => {
-    if (!email || !password) {
+    const trimmedEmail = email.trim(); 
+    
+    if (!trimmedEmail || !password) {
       Alert.alert('Помилка', 'Введіть логін та пароль');
+      return;
+    }
+
+    if (!validateEmail(trimmedEmail)) {
+      Alert.alert('Помилка', 'Введіть коректну адресу електронної пошти');
       return;
     }
 
@@ -23,31 +35,39 @@ export default function LoginScreen() {
       const response = await fetch(`${API_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: trimmedEmail, password }),
       });
 
-      const data = await response.json();
+      const textResponse = await response.text();
+      let data;
+      
+      try {
+        data = JSON.parse(textResponse);
+      } catch (e) {
+        console.log("Відповідь сервера не є JSON:", textResponse);
+        Alert.alert('Помилка входу', 'Невірна пошта або пароль');
+        setLoading(false);
+        return;
+      }
 
+      
       if (response.ok && data.token) {
-        
         if (Platform.OS === 'web') {
-  // Для тестов в браузере
-  localStorage.setItem('userToken', data.token);
-  localStorage.setItem('userName', data.user.name);
-} else {
-  // Для реального телефона
-  await SecureStore.setItemAsync('userToken', data.token);
-  await SecureStore.setItemAsync('userName', data.user.name);
-}
+          localStorage.setItem('userToken', data.token);
+          
+          localStorage.setItem('userName', data.user?.name || ''); 
+        } else {
+          await SecureStore.setItemAsync('userToken', data.token);
+          await SecureStore.setItemAsync('userName', data.user?.name || '');
+        }
         
-        // Успех! Переходим на главную
         router.replace('/'); 
       } else {
-        Alert.alert('Помилка входу', data.error || data.message || 'Невірні дані');ц
+        Alert.alert('Помилка входу', data.error || data.message || 'Невірні дані');
       }
     } catch (error) {
       console.error(error);
-      Alert.alert('Помилка мережі', 'Не вдалося підключитися до сервера. Перевір IP-адресу.');
+      Alert.alert('Помилка мережі', 'Не вдалося підключитися до сервера. Перевірте інтернет.');
     } finally {
       setLoading(false);
     }

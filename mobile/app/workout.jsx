@@ -48,7 +48,7 @@ export default function WorkoutScreen() {
         sortedData.forEach(ex => {
           const setsCount = ex.target_sets || 3; 
           
-          // Тепер ми маємо всі 4 окремих цільових поля!
+          
           const defaultReps = ex.target_reps ? ex.target_reps.toString() : '';
           const defaultWeight = ex.target_weight ? ex.target_weight.toString() : '';
           const defaultDistance = ex.target_distance ? ex.target_distance.toString() : '';
@@ -60,14 +60,14 @@ export default function WorkoutScreen() {
             target_sets: ex.target_sets,
             target_reps: ex.target_reps, 
             target_weight: ex.target_weight,
-            target_distance: ex.target_distance, // Зберегли
-            target_time: ex.target_time,         // Зберегли
+            target_distance: ex.target_distance, 
+            target_time: ex.target_time,         
             
             sets: Array.from({ length: setsCount }).map(() => ({ 
               reps: defaultReps,       
               weight: defaultWeight,              
-              distance: defaultDistance, // Чітко беремо відстань
-              duration: defaultTime,     // Чітко беремо час (у хвилинах)
+              distance: defaultDistance, 
+              duration: defaultTime,     
               completed_at: null 
             }))
           };
