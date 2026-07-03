@@ -184,7 +184,7 @@ export default function StatisticsPage() {
         <div className={styles.list}>
           {stats.tracked_exercises.map((ex) => {
             
-            // --- РЕНДЕР ДЛЯ КАРДІО (2 МЕТРИКИ ОДНОЧАСНО) ---
+            
             if (ex.metric === 'cardio' || ex.type === 'cardio') {
               return (
                 <div key={ex.id} className={styles.listItem}>
@@ -223,7 +223,7 @@ export default function StatisticsPage() {
               );
             }
 
-            // --- СТАНДАРТНИЙ РЕНДЕР ДЛЯ ІНШИХ ВПРАВ ---
+            
             let unit = '';
             if (ex.metric === 'kg') unit = 'кг';
             else if (ex.metric === 'distance') unit = 'км';

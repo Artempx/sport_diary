@@ -16,7 +16,6 @@ const getLocalTime = (d) => {
   return `${year}-${month}-${day}`;
 };
 
-// Підрахунок загальної тривалості тренування
 const formatDuration = (startedAt, endedAt) => {
   if (!startedAt) return null;
   if (!endedAt) return 'У процесі...';

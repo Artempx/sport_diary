@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { authenticateUser } from '../api/auth'; 
 import toast from 'react-hot-toast';
+import styles from './AuthPage.module.css'; 
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,7 +12,7 @@ export default function AuthPage() {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
- const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     const cleanEmail = email.trim();
@@ -28,7 +29,7 @@ export default function AuthPage() {
       } else if (!isLogin) {
         setPassword(''); 
         setIsLogin(true); 
-        toast.success('Реєстрація успішна! Тепер увійдіть у свій акаунт.');
+        toast.success('Реєстрація успішна');
       }
     } catch (err) {
       setError(err.message);
@@ -38,32 +39,16 @@ export default function AuthPage() {
   };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      backgroundColor: '#0a0a0a',
-      color: '#e0e0e0',
-      fontFamily: 'sans-serif'
-    }}>
-      <div style={{ 
-        width: '100%',
-        maxWidth: '380px', 
-        padding: '40px', 
-        backgroundColor: '#1a1a1a', 
-        borderRadius: '12px',
-        boxShadow: '0 8px 32px rgba(138, 43, 226, 0.15)',
-        border: '1px solid #333'
-      }}>
+    <div className={styles.container}>
+      <div className={styles.card}>
         
-        <h2 style={{ textAlign: 'center', marginBottom: '24px', color: '#fff', letterSpacing: '1px' }}>
-          {isLogin ? 'ВХІД' : 'Реєстрація'}
+        <h2 className={styles.title}>
+          {isLogin ? 'ВХІД' : 'РЕЄСТРАЦІЯ'}
         </h2>
 
-        {error && <div style={{ color: '#ff4d4d', paddingBottom: '15px', textAlign: 'center' }}>{error}</div>}
+        {error && <div className={styles.error}>{error}</div>}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} className={styles.form}>
           
           {!isLogin && (
             <input 
@@ -72,7 +57,7 @@ export default function AuthPage() {
               value={name}
               onChange={(e) => setName(e.target.value)} 
               required={!isLogin} 
-              style={inputStyle}
+              className={styles.input}
             />
           )}
 
@@ -82,7 +67,7 @@ export default function AuthPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)} 
             required 
-            style={inputStyle}
+            className={styles.input}
           />
           
           <input 
@@ -91,26 +76,15 @@ export default function AuthPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)} 
             required 
-            style={inputStyle}
+            className={styles.input}
           />
 
           <button 
             type="submit" 
             disabled={isLoading}
-            style={{ 
-              marginTop: '10px',
-              padding: '12px', 
-              backgroundColor: '#8a2be2',
-              color: '#fff', 
-              border: 'none', 
-              borderRadius: '6px',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              cursor: isLoading ? 'wait' : 'pointer',
-              transition: 'background 0.3s'
-            }}
+            className={styles.submitBtn}
           >
-            {isLoading ? 'Загрузка...' : (isLogin ? 'Увійти' : 'Створити аккаунт')}
+            {isLoading ? 'Завантаження...' : (isLogin ? 'Увійти' : 'Створити акаунт')}
           </button>
         </form>
 
@@ -119,32 +93,11 @@ export default function AuthPage() {
             setIsLogin(!isLogin);
             setError(null);
           }} 
-          style={{ 
-            marginTop: '20px', 
-            width: '100%',
-            background: 'none', 
-            border: 'none', 
-            color: '#888', 
-            cursor: 'pointer', 
-            fontSize: '14px',
-            transition: 'color 0.3s'
-          }}
-          onMouseOver={(e) => e.target.style.color = '#fff'}
-          onMouseOut={(e) => e.target.style.color = '#888'}
+          className={styles.toggleBtn}
         >
-          {isLogin ? 'Немає аккаунта? Створити' : 'Вже є аккаунт? Вхід'}
+          {isLogin ? 'Немає акаунта? Створити' : 'Вже є акаунт? Вхід'}
         </button>
       </div>
     </div>
   );
 }
-
-const inputStyle = {
-  padding: '12px 16px', 
-  backgroundColor: '#242424', 
-  color: '#fff',
-  border: '1px solid #333',
-  borderRadius: '6px',
-  outline: 'none',
-  fontSize: '15px'
-};
