@@ -36,10 +36,12 @@
   max-width: 500px;
   display: flex; 
   flex-direction: column;
-  align-items: stretch;
+
+  align-items: center; 
 }
 
 .customCalendar {
+  width: 100%; 
   background-color: #1e293b !important;
   border: 1px solid #334155 !important; 
   border-radius: 12px; 
@@ -53,8 +55,9 @@
   margin-top: 24px;
   display: flex;
   gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
+  justify-content: center; 
+  flex-wrap: wrap;        
+  width: 100%;            
   font-size: 13px;
   font-weight: 500;
   color: #94a3b8;
